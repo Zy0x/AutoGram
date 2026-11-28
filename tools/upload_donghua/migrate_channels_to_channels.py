@@ -35,18 +35,25 @@ ADMIN_IDS = [8542241823, 862678085]     # Lavender, Thea
 
 # Target channels: key -> (title, existing_id or None)
 TARGETS = {
-    "cosplay":   ("#Gudang - Cosplay", -1005952864778),
-    "nsfw_vid":  ("#Gudang - NSFW Video", -1005795269861),
-    "nsfw_pict": ("#Gudang - NSFW Pict", -1005802138718),
-    "mmd":       ("#Gudang - 3D & MMD", -1005924655694),
+    "cosplay":    ("#Gudang - Cosplay", -1005952864778),
+    "nsfw_vid":   ("#Gudang - NSFW Video", -1005795269861),
+    "nsfw_pict":  ("#Gudang - NSFW Pict", -1005802138718),
+    "mmd":        ("#Gudang - 3D & MMD", -1005924655694),
+    "hanime":     ("#Gudang - Anime Hentai", -1006073210938),
+    "anime_nsfw": ("#Gudang - Anime NSFW", -1005921641502),
 }
 
 # Jobs: (source_id, source_label, routes) ; routes: kind -> target key (missing kind = skip)
 ALL = {"photo": None, "video": None, "other": None, "text": None}
 JOBS = [
-    (-1002352958169, "#Gudang ~ NSFW & Cosplay", {k: "cosplay" for k in ALL}),
-    (-1002445503919, "#Gudang ~ NSFW", {"photo": "nsfw_pict", "video": "nsfw_vid", "other": "nsfw_vid"}),
-    (-1002485818147, "#Gudang ~ MMD & 3D Animated", {k: "mmd" for k in ALL}),
+    # 1. HAnime -> #Gudang - Anime Hentai (2.046 pesan)
+    (-1002432105255, "#Gudang ~ HAnime", {k: "hanime" for k in ALL}),
+    # 2. ¹⁸P -> Foto ke NSFW Pict, Video/Other ke NSFW Video (2.110 pesan)
+    (-1002405013618, "#Gudang ~ \u00b9\u2078P", {"photo": "nsfw_pict", "video": "nsfw_vid", "other": "nsfw_vid"}),
+    # 3. VAM Donghua -> #Gudang - 3D & MMD (6.233 pesan)
+    (-1002356118816, "#Gudang ~ VAM Donghua", {k: "mmd" for k in ALL}),
+    # 4. Anime NSFW -> #Gudang - Anime NSFW (36.973 pesan)
+    (-1002369188146, "#Gudang ~ Anime NSFW", {k: "anime_nsfw" for k in ALL}),
 ]
 
 g_shutdown = False
@@ -188,7 +195,9 @@ async def copy_batches(pool, src_id, src_ents, tgt_id, tgt_ents, batches, ledger
         if g_shutdown:
             return done
         ids = [x[0] for x in batch]
-        for attempt in range(1, 11):
+        attempt = 0
+        while not g_shutdown:
+            attempt += 1
             acc = None
             wait = 10**6
             for off in range(len(accs)):
@@ -199,7 +208,10 @@ async def copy_batches(pool, src_id, src_ents, tgt_id, tgt_ents, batches, ledger
                     break
                 wait = min(wait, rem)
             if acc is None:
-                await asyncio.sleep(min(wait, 120) + 1)
+                sleep_dur = min(wait, 30) + 1
+                if attempt % 5 == 1:
+                    print(f"  {CLR_YELLOW}[MENUNGGU COOLDOWN]{CLR_RESET} kedua akun istirahat, tunggu {wait:.0f}s...")
+                await asyncio.sleep(sleep_dur)
                 continue
             try:
                 await acc.ensure_connected()
@@ -218,10 +230,11 @@ async def copy_batches(pool, src_id, src_ents, tgt_id, tgt_ents, batches, ledger
             except (FloodWaitError, SlowModeWaitError) as fw:
                 acc.flood_until = time.time() + fw.seconds + 3
                 print(f"  {CLR_YELLOW}[FLOODWAIT]{CLR_RESET} {acc.label} {fw.seconds}s -> failover")
+                continue
             except Exception as e_any:
                 err_str = str(e_any)
                 if not isinstance(e_any, MessageIdInvalidError) and "MEDIA_FILE_INVALID" not in err_str:
-                    print(f"  {CLR_RED}[RETRY {attempt}/10]{CLR_RESET} {acc.label}: {e_any}")
+                    print(f"  {CLR_RED}[RETRY {attempt}]{CLR_RESET} {acc.label}: {e_any}")
                     # Jika WorkerBusy atau server error, failover akun atau tunggu sebentar
                     if "WorkerBusy" in err_str or "RpcMcgetFailError" in err_str:
                         await asyncio.sleep(min(attempt * 4, 25))
@@ -231,17 +244,22 @@ async def copy_batches(pool, src_id, src_ents, tgt_id, tgt_ents, batches, ledger
                         continue
                 print(f"  {CLR_YELLOW}[FALLBACK]{CLR_RESET} batch {bi}: {type(e_any).__name__} -> salin per pesan")
                 for one in ids:
-                    try:
-                        r1 = await acc.client(functions.messages.ForwardMessagesRequest(
-                            from_peer=src_ents[acc.user_id], id=[one], random_id=[random.randrange(-(2**63), 2**63 - 1)],
-                            to_peer=tgt_ents[acc.user_id], drop_author=True, silent=True))
-                        ledger.record(src_id, tgt_id, [(one, extract_forwarded_msg_ids(r1, 1)[0])])
-                        done += 1
-                    except FloodWaitError as fw1:
-                        await asyncio.sleep(min(fw1.seconds, 60) + 1)
-                    except Exception as e1:
-                        ledger.record_failed(src_id, tgt_id, one, str(e1))
-                        print(f"    {CLR_RED}[GAGAL]{CLR_RESET} msg {one}: {e1}")
+                    while not g_shutdown:
+                        try:
+                            r1 = await acc.client(functions.messages.ForwardMessagesRequest(
+                                from_peer=src_ents[acc.user_id], id=[one], random_id=[random.randrange(-(2**63), 2**63 - 1)],
+                                to_peer=tgt_ents[acc.user_id], drop_author=True, silent=True))
+                            ledger.record(src_id, tgt_id, [(one, extract_forwarded_msg_ids(r1, 1)[0])])
+                            done += 1
+                            break
+                        except FloodWaitError as fw1:
+                            acc.flood_until = time.time() + fw1.seconds + 3
+                            print(f"    {CLR_YELLOW}[FLOODWAIT]{CLR_RESET} msg {one} {fw1.seconds}s -> tunggu...")
+                            await asyncio.sleep(fw1.seconds + 1)
+                        except Exception as e1:
+                            ledger.record_failed(src_id, tgt_id, one, str(e1))
+                            print(f"    {CLR_RED}[GAGAL]{CLR_RESET} msg {one}: {e1}")
+                            break
                     await asyncio.sleep(0.4)
                 break
     return done
@@ -310,6 +328,46 @@ async def main_async(args):
     for s, t, n, c in report:
         status = "OK" if c >= n or t.startswith("(") else "PARTIAL"
         print(f"  {s:<30s} -> {t:<26s} | sumber {n:>6,} | tersalin {c:>6,} | {status}")
+
+    # Sinkronisasi folder 'Gudang Done' di Telegram
+    print(f"\n{CLR_CYAN}[FOLDER]{CLR_RESET} Menyinkronkan channel yang selesai ke folder 'Gudang Done'...")
+    done_ids = [-1005952864778, -1005802138718, -1005795269861, -1005924655694, -1006073210938, -1005921641502]
+    for acc in pool.accounts:
+        try:
+            res = await acc.client(functions.messages.GetDialogFiltersRequest())
+            filters = res.filters if hasattr(res, "filters") else res
+            target_id = None
+            for f in filters:
+                if hasattr(f, "title") and getattr(f.title, "text", str(f.title)) == "Gudang Done":
+                    target_id = f.id
+                    break
+            if target_id is None:
+                existing = {f.id for f in filters if hasattr(f, "id")}
+                for cand in range(2, 20):
+                    if cand not in existing:
+                        target_id = cand
+                        break
+            peers = []
+            for cid in done_ids:
+                try:
+                    peers.append(await acc.client.get_input_entity(cid))
+                except Exception:
+                    pass
+            flt = types.DialogFilter(
+                id=target_id,
+                title=types.TextWithEntities(text="Gudang Done", entities=[]),
+                pinned_peers=[],
+                include_peers=peers,
+                exclude_peers=[],
+                contacts=False, non_contacts=False, groups=False, broadcasts=False, bots=False,
+                exclude_muted=False, exclude_read=False, exclude_archived=False,
+                title_noanimate=False, emoticon=None, color=1
+            )
+            await acc.client(functions.messages.UpdateDialogFilterRequest(id=target_id, filter=flt))
+            print(f"  ✔ Folder 'Gudang Done' disinkronkan untuk {acc.label} ({len(peers)} channel)")
+        except Exception as e:
+            print(f"  [WARN] {acc.label}: {e}")
+
     await pool.disconnect_all()
 
 
