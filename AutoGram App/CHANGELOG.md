@@ -1,5 +1,11 @@
 ## Unreleased — Multi-Vendor Hardware GPU/CPU Probing Engine & On-Demand Hardware Rescan Suite
 
+### Repository & Workspace Cleanup / Slimming (`.gitignore`, `AutoGram App/`, `src-tauri/`)
+- **Tracked Artifact & Repository Hygiene**:
+  - Removed 18 stale tracked artifacts from the repository: 7 legacy UI redesign screenshots at `AutoGram App/` root (`*_redesign*.png`, `transfer_screen_done.png`), 7 legacy migration checkpoints (`src-tauri/checkpoints/*.json`), stray terminal redirect file (`src-tauri/2`), temporary export (`src-tauri/jobs_export.json`), and archived theme migration reports (`THEME_MIGRATION_REPORT.md`, `THEME_COVERAGE_MATRIX.md`).
+  - Tightened root `.gitignore` rules to permanently ignore `checkpoints/`, `scratch/`, and `AutoGram App/frontend/src-tauri/jobs_export.json`.
+  - Executed local build/probe artifact purge and Git object compaction (`git gc --prune=now`), reclaiming >20.5 GB of local storage while preserving 100% of active sessions, databases, signing keys, and shared toolchains.
+
 ### Dedicated Smart Media Uploader Script (`tools/upload_donghua/`, `upload_donghua.sh`, `upload_donghua.bat`, `upload_donghua.ps1`, `upload_pilih_topik.bat`, `upload_pilih_topik.sh`, `run_multi_batch.py`, `migrate_topics_to_channels.py`, `migrate_channels_to_channels.py`)
 - **Supergroup & Channel Consolidation Zero-Miss Clean Copy Suite**:
   - **Channel-to-Channel Media Router & Consolidator (`tools/upload_donghua/migrate_channels_to_channels.py`)**:

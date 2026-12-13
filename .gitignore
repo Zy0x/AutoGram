@@ -228,3 +228,9 @@ ORIGINAL_REQUEST.md
 *.db-shm
 *.db-wal
 *.db-journal
+
+# Runtime checkpoints, exports & scratch
+checkpoints/
+**/checkpoints/
+scratch/
+AutoGram App/frontend/src-tauri/jobs_export.json
