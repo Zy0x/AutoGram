@@ -7,6 +7,7 @@ pub mod channel_sync_manager;
 pub mod channel_sync_types;
 pub mod channel_sync_worker;
 pub mod config_normalize;
+pub mod data_paths;
 pub mod forwarder_contract;
 pub mod forwarder_engine;
 pub mod forwarder_scheduler;

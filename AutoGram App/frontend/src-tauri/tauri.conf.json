@@ -35,6 +35,9 @@
             "$APPLOCALDATA/**",
             "$TEMP/**",
             "$RESOURCE/**",
+            "E:/Data/AutoGram-Data/**",
+            "F:/AutoGram-Test/**",
+            "F:/AutoGram-Temp/**",
             "**/worker/cache/**",
             "**/worker/temp/**",
             "**/worker/sessions/**"

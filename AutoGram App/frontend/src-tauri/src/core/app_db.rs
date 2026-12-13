@@ -4,18 +4,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 pub fn resolve_app_db() -> Result<PathBuf, String> {
-    let mut current = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
-    loop {
-        let worker_db_dir = current.join("worker").join("database");
-        if worker_db_dir.exists() {
-            return Ok(worker_db_dir.join("telegram_migrator.db"));
-        }
-        if !current.pop() {
-            break;
-        }
-    }
-    // Fallback
-    Ok(PathBuf::from("worker/database/telegram_migrator.db"))
+    Ok(super::data_paths::resolve_db_path())
 }
 
 pub fn open_db() -> Result<Connection, String> {

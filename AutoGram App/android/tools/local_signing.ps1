@@ -7,11 +7,23 @@ function Get-AutoGramLocalSigning {
     if ($env:OS -ne 'Windows_NT') { throw 'Local signing credentials require Windows DPAPI.' }
     $signingAppRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
     $signingWorkspace = [IO.Path]::GetFullPath((Join-Path $signingAppRoot '../..'))
-    $signingDirectory = Join-Path $signingAppRoot '.signing'
+    $signingDirectory = if ($env:AUTOGRAM_SIGNING_DIR) {
+        $env:AUTOGRAM_SIGNING_DIR
+    } elseif (Test-Path -LiteralPath 'E:\Data\AutoGram-Data\signing\autogram-local.p12') {
+        'E:\Data\AutoGram-Data\signing'
+    } else {
+        Join-Path $signingAppRoot '.signing'
+    }
     $signingStore = Join-Path $signingDirectory 'autogram-local.p12'
     $signingCredentials = Join-Path $signingDirectory 'credentials.xml'
-    $signingKeytool = Join-Path $signingWorkspace '.toolchains/jdk-17/bin/keytool.exe'
-    if (-not (Test-Path -LiteralPath $signingKeytool)) { throw 'Bundled JDK keytool is missing.' }
+    $toolchainCandidates = @(
+        $(if ($env:AUTOGRAM_TOOLCHAIN_ROOT) { Join-Path $env:AUTOGRAM_TOOLCHAIN_ROOT 'jdk-17/bin/keytool.exe' }),
+        'F:\Dev-Shared\.toolchains\jdk-17\bin\keytool.exe',
+        'F:\AutoGram\.toolchains\jdk-17\bin\keytool.exe',
+        (Join-Path $signingWorkspace '.toolchains/jdk-17/bin/keytool.exe')
+    ) | Where-Object { $_ }
+    $signingKeytool = $toolchainCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if (-not $signingKeytool) { throw 'Bundled JDK keytool is missing.' }
     $hasStore = Test-Path -LiteralPath $signingStore
     $hasCredentials = Test-Path -LiteralPath $signingCredentials
     if ($hasStore -ne $hasCredentials) {

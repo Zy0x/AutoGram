@@ -13,33 +13,7 @@ use super::tg_log;
 const BACKEND: &str = "jobs_db";
 
 pub fn resolve_migrator_db() -> PathBuf {
-    if let Ok(p) = std::env::var("AUTOGRAM_DB_PATH") {
-        let pb = PathBuf::from(p);
-        if !pb.as_os_str().is_empty() {
-            return pb;
-        }
-    }
-    // Prefer AutoGram App/database/telegram_migrator.db relative to sessions/worker
-    let sessions = resolve_sessions_dir(None);
-    // sessions → worker/sessions → worker → AutoGram App
-    if let Some(worker) = sessions.parent() {
-        if let Some(app_root) = worker.parent() {
-            let p = app_root.join("database").join("telegram_migrator.db");
-            if p.exists() {
-                return p;
-            }
-            // Also worker/database
-            let p2 = worker.join("database").join("telegram_migrator.db");
-            if p2.exists() {
-                return p2;
-            }
-            // Create under App database/
-            let dir = app_root.join("database");
-            let _ = std::fs::create_dir_all(&dir);
-            return dir.join("telegram_migrator.db");
-        }
-    }
-    PathBuf::from("telegram_migrator.db")
+    super::data_paths::resolve_db_path()
 }
 
 fn open_db() -> Result<Connection, String> {

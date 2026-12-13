@@ -198,9 +198,13 @@ def grammers_to_string_session(json_path: Path) -> str:
 
 
 async def build_account_pool(repo_root: Path, target_chat: int, filter_accounts: Optional[List[str]] = None) -> MultiAccountPool:
-    sessions_dir = repo_root / "AutoGram App" / "worker" / "sessions"
-    if not sessions_dir.exists():
-        sessions_dir = Path(r"F:\AutoGram\AutoGram App\worker\sessions")
+    data_dir = Path(os.environ.get("AUTOGRAM_DATA_DIR", r"E:\Data\AutoGram-Data\prod"))
+    candidates = [
+        data_dir / "sessions",
+        repo_root / "AutoGram App" / "worker" / "sessions",
+        Path(r"F:\AutoGram\AutoGram App\worker\sessions"),
+    ]
+    sessions_dir = next((c for c in candidates if c.exists()), candidates[0])
 
     # Cari seluruh session *.grammers.json
     all_session_files = list(sessions_dir.glob("*.grammers.json"))
@@ -331,7 +335,9 @@ class UploadLedger:
 
 
 def try_sync_to_autogram_db(repo_root: Path, filename: str, file_size: int, msg_id: int, chat_id: int, topic_id: int):
+    data_dir = Path(os.environ.get("AUTOGRAM_DATA_DIR", r"E:\Data\AutoGram-Data\prod"))
     db_candidates = [
+        data_dir / "database" / "telegram_migrator.db",
         repo_root / "AutoGram App" / "frontend" / "src-tauri" / "database" / "telegram_migrator.db",
         repo_root / "AutoGram App" / "worker" / "database" / "telegram_migrator.db",
     ]
@@ -391,7 +397,11 @@ def partition_album_batches(files: List[Path], max_album_size: int = 10) -> List
 
 
 def find_ffmpeg_binary(repo_root: Optional[Path] = None) -> Optional[Path]:
-    candidates = []
+    assets_dir = Path(os.environ.get("AUTOGRAM_ASSETS_DIR", r"E:\Data\AutoGram-Data\assets"))
+    candidates = [
+        assets_dir / "ffmpeg" / "ffmpeg.exe",
+        assets_dir / "ffmpeg" / "ffmpeg",
+    ]
     if repo_root:
         candidates.append(repo_root / "bin" / "ffmpeg.exe")
         candidates.append(repo_root / "bin" / "ffmpeg")

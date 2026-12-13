@@ -28,11 +28,8 @@ struct SecretMap {
 }
 
 fn secrets_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    let dir = app
-        .path()
-        .app_data_dir()
-        .map_err(|e| format!("app_data_dir: {e}"))?;
-    fs::create_dir_all(&dir).map_err(|e| format!("mkdir app_data: {e}"))?;
+    let dir = crate::core::data_paths::resolve_secrets_dir(Some(app));
+    fs::create_dir_all(&dir).map_err(|e| format!("mkdir secrets_dir: {e}"))?;
     Ok(dir)
 }
 
@@ -228,10 +225,10 @@ fn encrypt_map(app: &AppHandle, map: &SecretMap) -> Result<(), String> {
 /// Mirror API credentials into worker/.env so rebuilds / seed always have a local copy.
 /// Preserves existing API_ID/HASH in .env when the new value is empty (partial set).
 fn mirror_api_to_worker_env(app: &AppHandle, api_id: &str, api_hash: &str) {
-    let Ok(worker) = resolve_worker_root(app) else {
+    let Ok(dir) = secrets_dir(app) else {
         return;
     };
-    let env_path = worker.join(".env");
+    let env_path = dir.join(".env");
     let mut lines: Vec<String> = Vec::new();
     let mut prev_id = String::new();
     let mut prev_hash = String::new();
@@ -373,8 +370,14 @@ pub fn seed_credentials_from_worker_env(app: &AppHandle) -> Result<bool, String>
         return Ok(false);
     }
 
-    let worker = resolve_worker_root(app)?;
-    let env_path = worker.join(".env");
+    let env_path = {
+        let sec = secrets_dir(app).ok().map(|d| d.join(".env"));
+        if let Some(p) = sec.filter(|p| p.is_file()) {
+            p
+        } else {
+            resolve_worker_root(app)?.join(".env")
+        }
+    };
     if !env_path.is_file() {
         return Ok(false);
     }
@@ -449,25 +452,9 @@ pub fn ensure_secure_dirs(app: AppHandle) -> Result<String, String> {
 }
 
 fn resolve_worker_root(app: &AppHandle) -> Result<PathBuf, String> {
-    if let Ok(resource) = app.path().resource_dir() {
-        let p = resource.join("worker");
-        if p.join("daemon.py").exists() {
-            return Ok(p);
-        }
-    }
-    let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
-    let candidates = [
-        cwd.join("worker"),
-        cwd.join("..").join("worker"),
-        cwd.join("..").join("..").join("worker"),
-        cwd.join("..").join("..").join("..").join("worker"),
-    ];
-    for p in candidates {
-        if p.join("daemon.py").exists() {
-            return Ok(p.canonicalize().unwrap_or(p));
-        }
-    }
-    Err("worker/ directory not found".into())
+    let root = crate::core::data_paths::resolve_data_root(Some(app));
+    fs::create_dir_all(&root).map_err(|e| format!("mkdir data_root: {e}"))?;
+    Ok(root.canonicalize().unwrap_or(root))
 }
 
 #[cfg(windows)]

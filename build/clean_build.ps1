@@ -19,6 +19,8 @@ $protectedPaths = @(
     "worker\database",
     "worker/database",
     ".toolchains",
+    ".build-cache",
+    "AutoGram-Data",
     ".git"
 )
 
@@ -139,8 +141,16 @@ Purge-TargetDirectory "build\output\apk" "Output Android APK Files"
 Purge-TargetDirectory "build\output" "Build Output Directory"
 
 Write-Host ""
-Write-Host "[6/6] Purging Temporary Dev & WebView2 Scratch Artifacts..." -ForegroundColor Cyan
-Purge-TargetDirectory ".build-cache" "Local Toolchain Build Cache"
+Write-Host "[6/6] Purging 1-Folder Project Temp (F:\AutoGram-Temp) & Scratch Artifacts..." -ForegroundColor Cyan
+$externalTemp = if ($env:AUTOGRAM_TEMP_DIR) { $env:AUTOGRAM_TEMP_DIR } else { "F:\AutoGram-Temp" }
+if (Test-Path $externalTemp) {
+    $extSize = Get-FolderSizeBytes $externalTemp
+    $extDisplay = if ($extSize -ge 1GB) { "$([math]::Round($extSize/1GB,2)) GB" } else { "$([math]::Round($extSize/1MB,2)) MB" }
+    Write-Host "  -> Purging AutoGram External Build Temp ($externalTemp) [$extDisplay]..." -ForegroundColor Gray
+    cmd /c "rmdir /s /q `"$externalTemp`"" 2>$null | Out-Null
+    $script:totalFreed += $extSize
+    $script:totalItemsPurged++
+}
 Purge-TargetDirectory ".tmp" "Temporary Directory"
 Purge-TargetDirectory ".webview2_data" "WebView2 Local Runtime Data"
 Purge-TargetDirectory "AutoGram App\frontend\.webview2_data" "Frontend WebView2 Runtime Data"

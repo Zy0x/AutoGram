@@ -86,12 +86,7 @@ fn asset_name() -> &'static str {
 }
 
 fn plugin_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    let dir = app
-        .path()
-        .app_data_dir()
-        .map_err(|e| format!("resolve app data dir: {e}"))?
-        .join("plugins")
-        .join("ytdlp-extractor");
+    let dir = crate::core::data_paths::resolve_plugins_dir(Some(app)).join("ytdlp-extractor");
     fs::create_dir_all(dir.join("bin")).map_err(|e| format!("create yt-dlp plugin dir: {e}"))?;
     Ok(dir)
 }
@@ -388,6 +383,16 @@ fn ensure_latest(
         return Ok((target, state));
     }
 
+    // Zero-download self-contained fallback: prefer bundled binary in resource_dir or local assets
+    if !force && !target.is_file() {
+        if let Some(bundled) =
+            crate::core::data_paths::resolve_bundled_binary(app, "ytdlp-extractor", asset_name())
+                .or_else(|| crate::core::data_paths::resolve_local_asset_binary("ytdlp", asset_name()))
+        {
+            return Ok((bundled, state));
+        }
+    }
+
     let release = match latest_release() {
         Ok(value) => value,
         Err(_error) if target.is_file() => {
@@ -424,6 +429,7 @@ fn run_version_check(bin: &Path) -> Option<String> {
 }
 
 fn status_from(
+    app: &AppHandle,
     dir: &Path,
     state: &PluginState,
     latest: Option<String>,
@@ -471,6 +477,24 @@ fn status_from(
         };
     }
 
+    // 2b. Check bundled resource_dir or local assets binary (zero-download offline build)
+    if let Some(bundled) =
+        crate::core::data_paths::resolve_bundled_binary(app, "ytdlp-extractor", asset_name())
+            .or_else(|| crate::core::data_paths::resolve_local_asset_binary("ytdlp", asset_name()))
+    {
+        let v = run_version_check(&bundled);
+        return YtDlpPluginStatus {
+            installed: true,
+            version: v,
+            latest_version: latest,
+            update_available: false,
+            executable: Some(bundled.display().to_string()),
+            source: "bundled".to_string(),
+            last_checked_at: state.last_checked_at,
+            error,
+        };
+    }
+
     // 3. Check system PATH binary
     if let Some(sys_bin) = find_system_binary("yt-dlp") {
         let v = run_version_check(&sys_bin);
@@ -508,10 +532,11 @@ pub fn ytdlp_plugin_status(
     let dir = plugin_dir(&app)?;
     let state = read_state(&dir);
     if !refresh.unwrap_or(false) {
-        return Ok(status_from(&dir, &state, None, None, custom_path.as_deref()));
+        return Ok(status_from(&app, &dir, &state, None, None, custom_path.as_deref()));
     }
     match latest_release() {
         Ok(release) => Ok(status_from(
+            &app,
             &dir,
             &state,
             release
@@ -522,6 +547,7 @@ pub fn ytdlp_plugin_status(
             custom_path.as_deref(),
         )),
         Err(error) => Ok(status_from(
+            &app,
             &dir,
             &state,
             None,
@@ -538,16 +564,11 @@ pub fn ytdlp_update_plugin(
 ) -> Result<YtDlpPluginStatus, String> {
     let dir = plugin_dir(&app)?;
     let (_, state) = ensure_latest(&app, force.unwrap_or(true), CHECK_INTERVAL_SECS)?;
-    Ok(status_from(&dir, &state, state.version.clone(), None, None))
+    Ok(status_from(&app, &dir, &state, state.version.clone(), None, None))
 }
 
 pub fn ffmpeg_plugin_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    let dir = app
-        .path()
-        .app_data_dir()
-        .map_err(|e| format!("resolve app data dir: {e}"))?
-        .join("plugins")
-        .join("ffmpeg-extractor");
+    let dir = crate::core::data_paths::resolve_plugins_dir(Some(app)).join("ffmpeg-extractor");
     fs::create_dir_all(dir.join("bin")).map_err(|e| format!("create ffmpeg plugin dir: {e}"))?;
     fs::create_dir_all(dir.join("runtime")).map_err(|e| format!("create ffmpeg runtime dir: {e}"))?;
     Ok(dir)
@@ -614,6 +635,20 @@ pub fn ffmpeg_plugin_status(
             if p.is_file() {
                 resolved_exe = Some((p, "custom".to_string()));
             }
+        }
+    }
+
+    // 1b. Check bundled binary inside Tauri resource_dir() or local offline assets (zero-download)
+    if resolved_exe.is_none() {
+        let exe_name = if cfg!(windows) { "ffmpeg.exe" } else { "ffmpeg" };
+        if let Some(bundled) =
+            crate::core::data_paths::resolve_bundled_binary(&app, "ffmpeg-extractor", exe_name)
+        {
+            resolved_exe = Some((bundled, "bundled".to_string()));
+        } else if let Some(local_asset) =
+            crate::core::data_paths::resolve_local_asset_binary("ffmpeg", exe_name)
+        {
+            resolved_exe = Some((local_asset, "local_assets".to_string()));
         }
     }
 

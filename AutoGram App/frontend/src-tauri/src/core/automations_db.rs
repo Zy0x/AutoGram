@@ -4,32 +4,10 @@ use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
-use super::grammers_ops::resolve_sessions_dir;
+use super::data_paths;
 
 fn resolve_migrator_db() -> PathBuf {
-    if let Ok(p) = std::env::var("AUTOGRAM_DB_PATH") {
-        let pb = PathBuf::from(p);
-        if !pb.as_os_str().is_empty() {
-            return pb;
-        }
-    }
-    let sessions = resolve_sessions_dir(None);
-    if let Some(worker) = sessions.parent() {
-        if let Some(app_root) = worker.parent() {
-            let p = app_root.join("database").join("telegram_migrator.db");
-            if p.exists() {
-                return p;
-            }
-            let p2 = worker.join("database").join("telegram_migrator.db");
-            if p2.exists() {
-                return p2;
-            }
-            let dir = app_root.join("database");
-            let _ = std::fs::create_dir_all(&dir);
-            return dir.join("telegram_migrator.db");
-        }
-    }
-    PathBuf::from("telegram_migrator.db")
+    data_paths::resolve_db_path()
 }
 
 fn open_db() -> Result<Connection, String> {

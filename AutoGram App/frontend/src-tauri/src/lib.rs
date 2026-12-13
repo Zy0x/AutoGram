@@ -719,12 +719,9 @@ struct CleanupPartialResult {
 }
 
 pub(crate) fn resolve_worker_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    let daemon = resolve_daemon_script(app)?;
-    let parent = daemon
-        .parent()
-        .ok_or_else(|| "storage root has no parent".to_string())?
-        .to_path_buf();
-    Ok(parent.canonicalize().unwrap_or(parent))
+    let root = core::data_paths::resolve_data_root(Some(app));
+    let _ = std::fs::create_dir_all(&root);
+    Ok(root.canonicalize().unwrap_or(root))
 }
 
 fn download_allowed_roots(app: &AppHandle) -> Vec<PathBuf> {
@@ -1482,15 +1479,7 @@ async fn save_upload_thumbnail(
 // ── Phase 4 Grammers / dual-path Telegram ops ─────────────────────────────
 
 fn ensure_sessions_dir_env(app: &AppHandle) {
-    if std::env::var("AUTOGRAM_SESSIONS_DIR").is_ok() {
-        return;
-    }
-    if let Ok(daemon) = resolve_daemon_script(app) {
-        if let Some(parent) = daemon.parent() {
-            let sessions = parent.join("sessions");
-            std::env::set_var("AUTOGRAM_SESSIONS_DIR", sessions.display().to_string());
-        }
-    }
+    let _ = core::data_paths::init_from_app(app);
 }
 
 #[tauri::command]
@@ -3373,23 +3362,16 @@ pub fn run() {
             tg_run_garbage_collection,
         ])
         .setup(|app| {
+            // Initialize canonical isolated data root (AUTOGRAM_DATA_DIR -> %APPDATA%)
+            let data_root = core::data_paths::init_from_app(app.handle());
             // Best-effort: create sessions/cache/temp + tighten ACLs + seed API from .env
             let _ = secrets::ensure_secure_dirs(app.handle().clone());
             // Clear any leftover ghost sessions on disk
             let _ = session_clone::clear_ghost_sessions_disk(app.handle());
             // Active RAM Garbage Collection and WAL maintenance daemon (45s period)
             core::memory_gc::start_background_gc_daemon(45);
-            // Hybrid: start Rust Range HTTP server (Python GetFile publishes registry)
-            let stream_reg = resolve_worker_dir(app.handle())
-                .map(|w| w.join("cache").join("stream_registry"))
-                .unwrap_or_else(|_| {
-                    app.handle()
-                        .path()
-                        .app_data_dir()
-                        .unwrap_or_else(|_| std::env::temp_dir())
-                        .join("cache")
-                        .join("stream_registry")
-                });
+            // Hybrid: start Rust Range HTTP server
+            let stream_reg = data_root.join("cache").join("stream_registry");
             let port = core::stream_server::ensure_started(stream_reg);
             if port > 0 {
                 crate::core::tg_log::info(
@@ -3407,13 +3389,11 @@ pub fn run() {
                     let _ = core::jobs_db::enforce_cache_policy();
                     std::thread::sleep(std::time::Duration::from_secs(300));
                 });
-            // Network (proxy/VPN) config under app data
-            if let Ok(dir) = app.handle().path().app_local_data_dir() {
-                let net_path = dir.join("AutoGram").join("network_settings.json");
-                core::network::init_config_path(net_path);
-                let q_path = dir.join("AutoGram").join("studio_queue.json");
-                core::job_queue::init_queue_path(q_path);
-            }
+            // Network (proxy/VPN) & Studio queue config under active data root
+            let net_path = data_root.join("network_settings.json");
+            core::network::init_config_path(net_path);
+            let q_path = data_root.join("studio_queue.json");
+            core::job_queue::init_queue_path(q_path);
             Ok(())
         })
         .build(tauri::generate_context!())

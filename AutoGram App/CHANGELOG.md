@@ -1,5 +1,15 @@
 ## Unreleased — Multi-Vendor Hardware GPU/CPU Probing Engine & On-Demand Hardware Rescan Suite
 
+### Pure Code / Personal Data / Disposable Build Separation (`data_paths.rs`, `secrets.rs`, `ytdlp_plugin.rs`, `lib.rs`, `*_db.rs`, `build_desktop.ps1`, `build_android.ps1`, `local_signing.ps1`)
+- **Unified Runtime Data Path Resolver (`src-tauri/src/core/data_paths.rs`)**:
+  - Consolidated 6 duplicated SQLite DB resolvers (`app_db.rs`, `profiles_db.rs`, `automations_db.rs`, `stats_db.rs`, `media_statistics.rs`, `jobs_db.rs`), session directory resolution (`session_auth.rs`), and secret storage (`secrets.rs`) behind a single canonical `AUTOGRAM_DATA_DIR` -> `%APPDATA%` priority chain.
+  - Eliminated legacy `worker/daemon.py` workspace dependencies so installed Windows releases work cleanly on fresh machines with zero repository files, while dev/QA testing runs in a fully isolated sandbox (`Buka_AutoGram_TestSandbox.bat`).
+- **Self-Contained Offline Bundling (Windows & Android)**:
+  - Updated `ytdlp_plugin.rs` to check Tauri's bundled `resource_dir()` and local offline assets (`ffmpeg.exe`, `ffprobe.exe`, `yt-dlp.exe`) prior to AppData or network downloads.
+  - Updated `build_desktop.ps1` to stage offline binaries during release builds and clean them afterward so the repository stays 100% pure source code.
+- **Disposable 1-Folder Build Temp & External Signing Isolation**:
+  - Routed Cargo targets, build outputs, and scratch artifacts to a single disposable directory (`F:\AutoGram-Temp`), updated `clean_build.ps1` to protect shared `.build-cache` / `.toolchains`, and enabled external NTFS-protected Android signing (`AUTOGRAM_SIGNING_DIR`) + shared toolchains (`F:\Dev-Shared`).
+
 ### Repository & Workspace Cleanup / Slimming (`.gitignore`, `AutoGram App/`, `src-tauri/`)
 - **Tracked Artifact & Repository Hygiene**:
   - Removed 18 stale tracked artifacts from the repository: 7 legacy UI redesign screenshots at `AutoGram App/` root (`*_redesign*.png`, `transfer_screen_done.png`), 7 legacy migration checkpoints (`src-tauri/checkpoints/*.json`), stray terminal redirect file (`src-tauri/2`), temporary export (`src-tauri/jobs_export.json`), and archived theme migration reports (`THEME_MIGRATION_REPORT.md`, `THEME_COVERAGE_MATRIX.md`).

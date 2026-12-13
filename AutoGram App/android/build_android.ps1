@@ -15,8 +15,25 @@ if ($Variant -eq "Release") { $readinessArgs += "--require-cloud-ready" }
 if ($LASTEXITCODE -ne 0) { throw "Android cloud acceptance is incomplete; only preview Debug builds are allowed" }
 
 $androidRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$toolchainRoot = Join-Path $androidRoot ".toolchains"
-$cacheRoot = Join-Path $androidRoot ".build-cache"
+$toolchainRoot = if ($env:AUTOGRAM_TOOLCHAIN_ROOT) {
+    $env:AUTOGRAM_TOOLCHAIN_ROOT
+} elseif (Test-Path -LiteralPath "F:\Dev-Shared\.toolchains") {
+    "F:\Dev-Shared\.toolchains"
+} elseif (Test-Path -LiteralPath "F:\AutoGram\.toolchains") {
+    "F:\AutoGram\.toolchains"
+} else {
+    Join-Path $androidRoot ".toolchains"
+}
+$cacheRoot = if ($env:AUTOGRAM_BUILD_CACHE) {
+    $env:AUTOGRAM_BUILD_CACHE
+} elseif (Test-Path -LiteralPath "F:\Dev-Shared\.build-cache") {
+    "F:\Dev-Shared\.build-cache"
+} elseif (Test-Path -LiteralPath "F:\AutoGram\.build-cache") {
+    "F:\AutoGram\.build-cache"
+} else {
+    Join-Path $androidRoot ".build-cache"
+}
+$projectTempRoot = if ($env:AUTOGRAM_TEMP_DIR) { $env:AUTOGRAM_TEMP_DIR } else { "F:\AutoGram-Temp" }
 $jdkRoot = Join-Path $toolchainRoot "jdk-17"
 $sdkRoot = Join-Path $toolchainRoot "android-sdk"
 $cargoRoot = Join-Path $toolchainRoot "cargo"
@@ -46,7 +63,7 @@ $env:ANDROID_AVD_HOME = Join-Path $cacheRoot "android-avd"
 $env:GRADLE_USER_HOME = $gradleHome
 $env:RUSTUP_HOME = Join-Path $toolchainRoot "rustup"
 $env:CARGO_HOME = $cargoRoot
-$env:CARGO_TARGET_DIR = Join-Path $cacheRoot "cargo-target"
+$env:CARGO_TARGET_DIR = Join-Path $projectTempRoot "cargo-target\android"
 $env:GRADLE_OPTS = "-Djava.io.tmpdir=`"$tempDir`" -Dorg.gradle.user.home=`"$gradleHome`""
 $fDriveToolchain = Get-ChildItem -LiteralPath (Join-Path $env:RUSTUP_HOME "toolchains") -Directory |
     Where-Object { $_.Name -like "autogram-stable-*-windows-msvc" } |
