@@ -1,15 +1,15 @@
-param(
+﻿param(
     [switch]$Watch
 )
 
 $ErrorActionPreference = "Stop"
-$root = "F:\AutoGram"
-$toolchainRoot = Join-Path $root ".toolchains"
-$cacheRoot = Join-Path $root ".build-cache"
+$devRoot = "F:\Dev"
+$toolchainRoot = Join-Path $devRoot "toolchains"
+$cacheRoot = Join-Path $devRoot "build-cache"
 $jdkRoot = Join-Path $toolchainRoot "jdk-17"
 $sdkRoot = Join-Path $toolchainRoot "android-sdk"
 $gradleRoot = Join-Path $toolchainRoot "gradle-8.7"
-$androidAppRoot = Join-Path $root "AutoGram App\android"
+$androidAppRoot = $PSScriptRoot
 
 $env:TEMP = Join-Path $cacheRoot "temp"
 $env:TMP = Join-Path $cacheRoot "temp"

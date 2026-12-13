@@ -4,10 +4,10 @@ echo ========================================================
 echo  AutoGram Android Native - Pasang ke HP / Emulator
 echo ========================================================
 
-set "PROJECT_ROOT=F:\AutoGram"
-set "ADB_EXE=%PROJECT_ROOT%\.toolchains\android-sdk\platform-tools\adb.exe"
+set "DEV_ROOT=F:\Dev"
+set "ADB_EXE=%DEV_ROOT%\toolchains\android-sdk\platform-tools\adb.exe"
 set "APK_PATH=%~dp0app\build\outputs\apk\debug\app-universal-debug.apk"
-set "ANDROID_USER_HOME=%PROJECT_ROOT%\.build-cache\android-user-home"
+set "ANDROID_USER_HOME=%DEV_ROOT%\build-cache\android-user-home"
 
 if not exist "%ADB_EXE%" (
     echo [ERROR] ADB tidak ditemukan di %ADB_EXE%

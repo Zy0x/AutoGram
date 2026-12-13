@@ -3,12 +3,12 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$root = "F:\AutoGram"
-$toolchainRoot = Join-Path $root ".toolchains"
-$cacheRoot = Join-Path $root ".build-cache"
+$devRoot = "F:\Dev"
+$toolchainRoot = Join-Path $devRoot "toolchains"
+$cacheRoot = Join-Path $devRoot "build-cache"
 $jdkRoot = Join-Path $toolchainRoot "jdk-17"
 $sdkRoot = Join-Path $toolchainRoot "android-sdk"
-$avdHome = Join-Path $cacheRoot "android-avd"
+$avdHome = Join-Path $cacheRoot "android-user-home\avd"
 $emulatorHome = Join-Path $cacheRoot "android-emulator"
 $tempDir = Join-Path $cacheRoot "temp"
 
@@ -33,7 +33,7 @@ $adbExe = Join-Path $sdkRoot "platform-tools\adb.exe"
 
 Write-Host "========================================================" -ForegroundColor Cyan
 Write-Host " AutoGram Android Native - Real Emulator Provisioning" -ForegroundColor Cyan
-Write-Host " 100% Isolated on Drive F:\AutoGram" -ForegroundColor Cyan
+Write-Host " 100% Isolated on Drive F:\Dev" -ForegroundColor Cyan
 Write-Host "========================================================" -ForegroundColor Cyan
 
 # 1. Install Emulator & System Image if not present

@@ -2,23 +2,28 @@
 setlocal enabledelayedexpansion
 echo ========================================================
 echo  AutoGram Android Native - Real Emulator Launcher
-echo  100%% Zero-C Drive Isolation (F:\AutoGram Storage)
+echo  100%% Zero-C Drive Isolation (F:\Dev Storage)
 echo ========================================================
 
-set "PROJECT_ROOT=F:\AutoGram"
-set "ANDROID_AVD_HOME=%PROJECT_ROOT%\.build-cache\android-avd"
-set "ANDROID_USER_HOME=%PROJECT_ROOT%\.build-cache\android-user-home"
-set "ANDROID_EMULATOR_HOME=%PROJECT_ROOT%\.build-cache\android-emulator"
-set "ANDROID_SDK_ROOT=%PROJECT_ROOT%\.toolchains\android-sdk"
-set "ANDROID_HOME=%PROJECT_ROOT%\.toolchains\android-sdk"
-set "JAVA_HOME=%PROJECT_ROOT%\.toolchains\jdk-17"
-set "TEMP=%PROJECT_ROOT%\.build-cache\temp"
-set "TMP=%PROJECT_ROOT%\.build-cache\temp"
+set "DEV_ROOT=F:\Dev"
+set "ANDROID_USER_HOME=%DEV_ROOT%\build-cache\android-user-home"
+set "ANDROID_AVD_HOME=%DEV_ROOT%\build-cache\android-user-home\avd"
+set "ANDROID_EMULATOR_HOME=%DEV_ROOT%\build-cache\android-emulator"
+set "ANDROID_SDK_ROOT=%DEV_ROOT%\toolchains\android-sdk"
+set "ANDROID_HOME=%DEV_ROOT%\toolchains\android-sdk"
+set "JAVA_HOME=%DEV_ROOT%\toolchains\jdk-17"
+set "TEMP=%DEV_ROOT%\temp\AutoGram\tmp"
+set "TMP=%DEV_ROOT%\temp\AutoGram\tmp"
+if not exist "%TEMP%" mkdir "%TEMP%"
 set "PATH=%JAVA_HOME%\bin;%ANDROID_SDK_ROOT%\platform-tools;%ANDROID_SDK_ROOT%\emulator;%PATH%"
 
-set "AVD_NAME=AutoGram_Native_Device"
 set "EMULATOR_EXE=%ANDROID_SDK_ROOT%\emulator\emulator.exe"
 set "ADB_EXE=%ANDROID_SDK_ROOT%\platform-tools\adb.exe"
+set "AVD_NAME="
+for /f "tokens=*" %%v in ('"%EMULATOR_EXE%" -list-avds 2^>nul') do (
+    if not defined AVD_NAME set "AVD_NAME=%%v"
+)
+if not defined AVD_NAME set "AVD_NAME=infinix_note10_pro_test"
 set "APK_PATH=%~dp0app\build\outputs\apk\debug\app-debug.apk"
 if not exist "%APK_PATH%" set "APK_PATH=%~dp0app\build\outputs\apk\debug\app-universal-debug.apk"
 if not exist "%APK_PATH%" set "APK_PATH=%~dp0app\build\outputs\apk\debug\app-x86_64-debug.apk"

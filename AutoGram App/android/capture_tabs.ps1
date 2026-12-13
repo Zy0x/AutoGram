@@ -1,4 +1,4 @@
-$adb = "F:\AutoGram\.toolchains\android-sdk\platform-tools\adb.exe"
+$adb = "F:\Dev\toolchains\android-sdk\platform-tools\adb.exe"
 $artDir = "C:\Users\aliri\.gemini\antigravity\brain\beef29b3-645c-4daf-b9fe-83bb4237bab2"
 
 function Save-Screen([string]$name) {
