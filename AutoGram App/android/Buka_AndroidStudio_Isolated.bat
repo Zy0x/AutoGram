@@ -5,12 +5,12 @@ echo  AutoGram Android Native - Isolated Studio Launcher
 echo  100%% Zero-C Drive Isolation (F:\AutoGram Storage)
 echo ========================================================
 
-set "DEV_SHARED=F:\Dev-Shared"
-if not exist "%DEV_SHARED%\.toolchains" set "DEV_SHARED=F:\AutoGram"
-set "GRADLE_USER_HOME=%DEV_SHARED%\.build-cache\gradle"
-set "ANDROID_USER_HOME=%DEV_SHARED%\.build-cache\android-user-home"
-set "ANDROID_HOME=%DEV_SHARED%\.toolchains\android-sdk"
-set "ANDROID_SDK_ROOT=%DEV_SHARED%\.toolchains\android-sdk"
+set "DEV_ROOT=F:\Dev"
+if not exist "%DEV_ROOT%\toolchains" set "DEV_ROOT=F:\AutoGram"
+set "GRADLE_USER_HOME=%DEV_ROOT%\build-cache\gradle"
+set "ANDROID_USER_HOME=%DEV_ROOT%\build-cache\android-user-home"
+set "ANDROID_HOME=%DEV_ROOT%\toolchains\android-sdk"
+set "ANDROID_SDK_ROOT=%DEV_ROOT%\toolchains\android-sdk"
 set "JAVA_HOME=%PROJECT_ROOT%\.toolchains\jdk-17"
 set "CARGO_HOME=%PROJECT_ROOT%\.toolchains\cargo"
 set "RUSTUP_HOME=%PROJECT_ROOT%\.toolchains\rustup"

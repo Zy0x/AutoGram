@@ -20,7 +20,7 @@ function Get-AutoGramLocalSigning {
     $signingCredentials = Join-Path $signingDirectory 'credentials.xml'
     $toolchainCandidates = @(
         $(if ($env:AUTOGRAM_TOOLCHAIN_ROOT) { Join-Path $env:AUTOGRAM_TOOLCHAIN_ROOT 'jdk-17/bin/keytool.exe' }),
-        'F:\Dev-Shared\.toolchains\jdk-17\bin\keytool.exe',
+        'F:\Dev\toolchains\jdk-17\bin\keytool.exe',
         'F:\AutoGram\.toolchains\jdk-17\bin\keytool.exe',
         (Join-Path $signingWorkspace '.toolchains/jdk-17/bin/keytool.exe')
     ) | Where-Object { $_ }

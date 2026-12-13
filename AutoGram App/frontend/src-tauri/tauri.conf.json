@@ -36,8 +36,8 @@
             "$TEMP/**",
             "$RESOURCE/**",
             "E:/Data/AutoGram-Data/**",
-            "F:/AutoGram-Test/**",
-            "F:/AutoGram-Temp/**",
+            "F:/Dev/sandbox/AutoGram/**",
+            "F:/Dev/temp/AutoGram/**",
             "**/worker/cache/**",
             "**/worker/temp/**",
             "**/worker/sessions/**"

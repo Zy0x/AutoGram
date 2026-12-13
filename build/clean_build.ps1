@@ -141,8 +141,8 @@ Purge-TargetDirectory "build\output\apk" "Output Android APK Files"
 Purge-TargetDirectory "build\output" "Build Output Directory"
 
 Write-Host ""
-Write-Host "[6/6] Purging 1-Folder Project Temp (F:\AutoGram-Temp) & Scratch Artifacts..." -ForegroundColor Cyan
-$externalTemp = if ($env:AUTOGRAM_TEMP_DIR) { $env:AUTOGRAM_TEMP_DIR } else { "F:\AutoGram-Temp" }
+Write-Host "[6/6] Purging 1-Folder Project Temp (F:\Dev\temp\AutoGram) & Scratch Artifacts..." -ForegroundColor Cyan
+$externalTemp = if ($env:AUTOGRAM_TEMP_DIR) { $env:AUTOGRAM_TEMP_DIR } else { "F:\Dev\temp\AutoGram" }
 if (Test-Path $externalTemp) {
     $extSize = Get-FolderSizeBytes $externalTemp
     $extDisplay = if ($extSize -ge 1GB) { "$([math]::Round($extSize/1GB,2)) GB" } else { "$([math]::Round($extSize/1MB,2)) MB" }

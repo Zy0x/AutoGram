@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 $rootDir = (Get-Item "$PSScriptRoot\..").FullName
 $frontendDir = Join-Path $rootDir "AutoGram App\frontend"
-$tempRoot = if ($env:AUTOGRAM_TEMP_DIR) { $env:AUTOGRAM_TEMP_DIR } else { "F:\AutoGram-Temp" }
+$tempRoot = if ($env:AUTOGRAM_TEMP_DIR) { $env:AUTOGRAM_TEMP_DIR } else { "F:\Dev\temp\AutoGram" }
 $assetsRoot = if ($env:AUTOGRAM_ASSETS_DIR) { $env:AUTOGRAM_ASSETS_DIR } else { "E:\Data\AutoGram-Data\assets" }
 $outputDir = Join-Path $tempRoot "output\desktop"
 $cargoTarget = Join-Path $tempRoot "cargo-target\desktop"

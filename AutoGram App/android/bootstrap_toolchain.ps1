@@ -7,8 +7,8 @@ $ErrorActionPreference = "Stop"
 $androidRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $toolchainRoot = if ($env:AUTOGRAM_TOOLCHAIN_ROOT) {
     $env:AUTOGRAM_TOOLCHAIN_ROOT
-} elseif (Test-Path -LiteralPath "F:\Dev-Shared\.toolchains") {
-    "F:\Dev-Shared\.toolchains"
+} elseif (Test-Path -LiteralPath "F:\Dev\toolchains") {
+    "F:\Dev\toolchains"
 } elseif (Test-Path -LiteralPath "F:\AutoGram\.toolchains") {
     "F:\AutoGram\.toolchains"
 } else {
@@ -16,8 +16,8 @@ $toolchainRoot = if ($env:AUTOGRAM_TOOLCHAIN_ROOT) {
 }
 $cacheRoot = if ($env:AUTOGRAM_BUILD_CACHE) {
     $env:AUTOGRAM_BUILD_CACHE
-} elseif (Test-Path -LiteralPath "F:\Dev-Shared\.build-cache") {
-    "F:\Dev-Shared\.build-cache"
+} elseif (Test-Path -LiteralPath "F:\Dev\build-cache") {
+    "F:\Dev\build-cache"
 } elseif (Test-Path -LiteralPath "F:\AutoGram\.build-cache") {
     "F:\AutoGram\.build-cache"
 } else {
