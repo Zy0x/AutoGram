@@ -9,6 +9,8 @@ function Get-AutoGramLocalSigning {
     $signingWorkspace = [IO.Path]::GetFullPath((Join-Path $signingAppRoot '../..'))
     $signingDirectory = if ($env:AUTOGRAM_SIGNING_DIR) {
         $env:AUTOGRAM_SIGNING_DIR
+    } elseif (Test-Path -LiteralPath 'E:\Data\GitHub\_Signing\AutoGram\autogram-local.p12') {
+        'E:\Data\GitHub\_Signing\AutoGram'
     } elseif (Test-Path -LiteralPath 'E:\Data\AutoGram-Data\signing\autogram-local.p12') {
         'E:\Data\AutoGram-Data\signing'
     } else {
