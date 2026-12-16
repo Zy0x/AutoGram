@@ -56,13 +56,116 @@ except ImportError:
 # =============================================================================
 # DEFAULT CONFIGURATION
 # =============================================================================
-DEFAULT_SOURCE_DIR = r"E:\Data\Upload\Dong"
-DEFAULT_TARGET_CHAT = -1003214112048  # #Gudang
+DEFAULT_SOURCE_DIR = r"E:\Data\Upload\Donghua NSFW"
+DEFAULT_TARGET_CHAT = -1003214112048  # #Gudang [TD]
 DEFAULT_TOPIC_ID = 8                  # Donghua NSFW
 DEFAULT_BATCH_LIMIT = 500             # 500 media per run
 DEFAULT_ALBUM_SIZE = 10               # Telegram visual album limit
 API_ID = 2040                         # Official Telegram Desktop API ID
 API_HASH = "b18441a1ed607e10a39a6b584d3034f9"
+
+# Pemetaan otomatis folder upload -> Channel Privat #Gudang & Topik Supergroup #Gudang [TD]
+GUDANG_PRESETS: Dict[str, Dict[str, Any]] = {
+    "donghua3d": {
+        "aliases": ["donghua3d", "donghua 3d", "donghua_3d"],
+        "source_dir": r"E:\Data\Upload\Donghua3D",
+        "channel_id": -1005796376889,
+        "channel_title": "#Gudang - Donghua 3D",
+        "forum_chat_id": -1003214112048,
+        "topic_id": 5,
+        "topic_title": "Donghua 3D",
+    },
+    "donghua_nsfw": {
+        "aliases": ["donghua_nsfw", "donghua nsfw", "dong"],
+        "source_dir": r"E:\Data\Upload\Donghua NSFW",
+        "channel_id": -1005663347180,
+        "channel_title": "#Gudang - Donghua NSFW",
+        "forum_chat_id": -1003214112048,
+        "topic_id": 8,
+        "topic_title": "Donghua NSFW",
+    },
+    "anime_nsfw": {
+        "aliases": ["anime_nsfw", "anime nsfw"],
+        "source_dir": r"E:\Data\Upload\Anime NSFW",
+        "channel_id": -1005921641502,
+        "channel_title": "#Gudang - Anime NSFW",
+        "forum_chat_id": -1003214112048,
+        "topic_id": 9929,
+        "topic_title": "Anime NSFW",
+    },
+    "nsfw_pict": {
+        "aliases": ["nsfw_pict", "nsfw pict"],
+        "source_dir": r"E:\Data\Upload\NSFW Pict",
+        "channel_id": -1005802138718,
+        "channel_title": "#Gudang - NSFW Pict",
+        "forum_chat_id": -1003214112048,
+        "topic_id": 15415,
+        "topic_title": "NSFW Pict",
+    },
+    "twitter": {
+        "aliases": ["twitter"],
+        "source_dir": r"E:\Data\Upload\Twitter",
+        "channel_id": -1005840712842,
+        "channel_title": "#Gudang - Twitter",
+        "forum_chat_id": -1003214112048,
+        "topic_id": 4,
+        "topic_title": "Twitter",
+    },
+    "vam_3d": {
+        "aliases": ["vam_3d", "vam 3d", "vam3d"],
+        "source_dir": r"E:\Data\Upload\VAM 3D",
+        "channel_id": -1005754406384,
+        "channel_title": "#Gudang - VAM 3D",
+        "forum_chat_id": -1003214112048,
+        "topic_id": 9,
+        "topic_title": "VAM 3D",
+    },
+    "3d_mmd": {
+        "aliases": ["3d_mmd", "3d & mmd", "mmd"],
+        "source_dir": r"E:\Data\Upload\3D & MMD",
+        "channel_id": -1005924655694,
+        "channel_title": "#Gudang - 3D & MMD",
+        "forum_chat_id": -1003214112048,
+        "topic_id": 0,
+        "topic_title": "",
+    },
+    "anime_hentai": {
+        "aliases": ["anime_hentai", "anime hentai", "hanime"],
+        "source_dir": r"E:\Data\Upload\Anime Hentai",
+        "channel_id": -1006073210938,
+        "channel_title": "#Gudang - Anime Hentai",
+        "forum_chat_id": -1003214112048,
+        "topic_id": 7,
+        "topic_title": "Anime Hentai",
+    },
+    "cosplay": {
+        "aliases": ["cosplay"],
+        "source_dir": r"E:\Data\Upload\Cosplay",
+        "channel_id": -1005952864778,
+        "channel_title": "#Gudang - Cosplay",
+        "forum_chat_id": -1003214112048,
+        "topic_id": 0,
+        "topic_title": "",
+    },
+    "nsfw_video": {
+        "aliases": ["nsfw_video", "nsfw video"],
+        "source_dir": r"E:\Data\Upload\NSFW Video",
+        "channel_id": -1005795269861,
+        "channel_title": "#Gudang - NSFW Video",
+        "forum_chat_id": -1003214112048,
+        "topic_id": 0,
+        "topic_title": "",
+    },
+    "general": {
+        "aliases": ["general"],
+        "source_dir": r"E:\Data\Upload\General",
+        "channel_id": -1005639709810,
+        "channel_title": "#Gudang - General",
+        "forum_chat_id": -1003214112048,
+        "topic_id": 1,
+        "topic_title": "General",
+    },
+}
 
 SUPPORTED_EXTENSIONS = (
     ".jpg", ".jpeg", ".png", ".webp", ".gif",
@@ -334,13 +437,120 @@ class UploadLedger:
             pass
 
 
-def try_sync_to_autogram_db(repo_root: Path, filename: str, file_size: int, msg_id: int, chat_id: int, topic_id: int):
+def resolve_tools_ledger_dir(repo_root: Path) -> Path:
+    env_dir = os.environ.get("AUTOGRAM_TOOLS_LEDGER_DIR", "").strip()
+    if env_dir:
+        p = Path(env_dir)
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+    ext_root = Path(r"E:\Data\AutoGram-Data")
+    if ext_root.exists():
+        p = ext_root / "tools-ledger"
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+    p = repo_root / "tools" / "upload_donghua"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def load_channel_registry(repo_root: Path) -> Dict[str, Any]:
+    candidates = [
+        resolve_tools_ledger_dir(repo_root) / "channel_registry.json",
+        repo_root / "tools" / "upload_donghua" / "channel_registry.json",
+    ]
+    for p in candidates:
+        if p.exists():
+            try:
+                return json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+    return {"channels": {}}
+
+
+def match_preset_by_name_or_source(preset_arg: str, source_arg: str) -> Optional[Tuple[str, Dict[str, Any]]]:
+    if preset_arg:
+        key_norm = preset_arg.strip().lower()
+        for pk, cfg in GUDANG_PRESETS.items():
+            if key_norm == pk or key_norm in cfg["aliases"]:
+                return pk, cfg
+    if source_arg:
+        folder_norm = Path(source_arg).name.strip().lower()
+        for pk, cfg in GUDANG_PRESETS.items():
+            if folder_norm == pk or folder_norm in cfg["aliases"] or folder_norm == Path(cfg["source_dir"]).name.lower():
+                return pk, cfg
+    return None
+
+
+def check_autogram_app_already_uploaded(
+    filename: str,
+    file_size: int,
+    chat_id: int,
+    topic_id: int,
+    ledger_dir: Path,
+) -> Optional[str]:
+    """
+    Cek duplikat lintas-database di telegram_migrator.db (dan jejak migrasi supergroup -> channel).
+    Mengembalikan string deskripsi Msg ID jika sudah pernah ter-upload ke target/channel terkait.
+    """
+    data_dir = Path(os.environ.get("AUTOGRAM_DATA_DIR", r"E:\Data\AutoGram-Data\prod"))
+    app_db = data_dir / "database" / "telegram_migrator.db"
+    if not app_db.exists():
+        return None
+    try:
+        conn = sqlite3.connect(str(app_db), timeout=5.0)
+        row = conn.execute(
+            "SELECT telegram_message_id, destination_id, topic_id FROM upload_ledger WHERE filename = ? AND file_size = ? AND destination_id = ? AND topic_id = ? LIMIT 1",
+            (filename, file_size, str(chat_id), topic_id),
+        ).fetchone()
+        if row and row[0]:
+            conn.close()
+            return f"{row[0]} (AutoGram DB)"
+
+        # Jika target adalah channel hasil migrasi dari topik #Gudang [TD], cek apakah file sudah ter-upload ke topik asalnya & ikut termigrasi ke channel
+        mig_db = ledger_dir / "migration_ledger_gudang.sqlite"
+        if mig_db.exists() and str(chat_id) != str(DEFAULT_TARGET_CHAT):
+            rows_src = conn.execute(
+                "SELECT telegram_message_id, destination_id, topic_id FROM upload_ledger WHERE filename = ? AND file_size = ? AND telegram_message_id IS NOT NULL",
+                (filename, file_size),
+            ).fetchall()
+            if rows_src:
+                mconn = sqlite3.connect(str(mig_db), timeout=5.0)
+                for src_msg_id, src_dest, src_topic in rows_src:
+                    m_row = mconn.execute(
+                        "SELECT target_msg_id FROM copied_messages WHERE source_chat_id = ? AND source_topic_id = ? AND source_msg_id = ? AND target_channel_id = ? LIMIT 1",
+                        (str(src_dest), int(src_topic), int(src_msg_id), int(chat_id)),
+                    ).fetchone()
+                    if m_row:
+                        tgt_id_str = str(m_row[0]) if m_row[0] else f"Topic {src_topic}->{src_msg_id}"
+                        mconn.close()
+                        conn.close()
+                        return f"{tgt_id_str} (Migrated dari Topic {src_topic} Msg {src_msg_id})"
+                mconn.close()
+        conn.close()
+    except Exception:
+        pass
+    return None
+
+
+def try_sync_to_autogram_db(
+    repo_root: Path,
+    filename: str,
+    file_size: int,
+    sha256_hash: str,
+    msg_id: int,
+    chat_id: int,
+    topic_id: int,
+    account_id: int = 0,
+    is_document: bool = False,
+):
     data_dir = Path(os.environ.get("AUTOGRAM_DATA_DIR", r"E:\Data\AutoGram-Data\prod"))
     db_candidates = [
         data_dir / "database" / "telegram_migrator.db",
         repo_root / "AutoGram App" / "frontend" / "src-tauri" / "database" / "telegram_migrator.db",
         repo_root / "AutoGram App" / "worker" / "database" / "telegram_migrator.db",
     ]
+    payload_cls = "DocumentGroup" if is_document else "NativeVisual"
+    acc_str = f"U{account_id}" if account_id else "uploader_cli"
     for db_path in db_candidates:
         if not db_path.exists():
             continue
@@ -349,10 +559,10 @@ def try_sync_to_autogram_db(repo_root: Path, filename: str, file_size: int, msg_
             with conn:
                 now_ts = int(time.time() * 1000)
                 conn.execute("""
-                    INSERT OR IGNORE INTO destination_scan_cache
-                    (target_entity_id, topic_id, file_name, file_size, media_type, fingerprint_tier, telegram_message_id, telegram_date)
-                    VALUES (?, ?, ?, ?, 'image', 4, ?, ?)
-                """, (str(chat_id), topic_id, filename, file_size, msg_id, now_ts))
+                    INSERT OR IGNORE INTO upload_ledger
+                    (account_id, destination_id, topic_id, telegram_message_id, prepared_sha256, filename, file_size, payload_class, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (acc_str, str(chat_id), int(topic_id), int(msg_id), sha256_hash, filename, int(file_size), payload_cls, now_ts, now_ts))
             conn.close()
             break
         except Exception:
@@ -687,43 +897,108 @@ async def run_uploader(args):
             break
         curr = curr.parent
 
-    ledger_path = repo_root / "tools" / "upload_donghua" / "upload_ledger_donghua.sqlite"
-    ledger_path.parent.mkdir(parents=True, exist_ok=True)
+    ledger_dir = resolve_tools_ledger_dir(repo_root)
+    ledger_path = ledger_dir / "upload_ledger_donghua.sqlite"
     ledger = UploadLedger(ledger_path)
 
-    # 1. Inisialisasi Pool Multi-Account terlebih dahulu (diperlukan untuk fetch topik & upload)
+    # 0. Resolusi Preset / Channel / Source secara otomatis
+    matched_preset = match_preset_by_name_or_source(args.preset, args.source or "")
+    if args.preset and not matched_preset:
+        print(f"{CLR_RED}[ERROR] Preset '{args.preset}' tidak dikenal! Pilihan tersedia: {', '.join(GUDANG_PRESETS.keys())}{CLR_RESET}")
+        ledger.close()
+        return 1
+
+    if matched_preset:
+        preset_key, preset_cfg = matched_preset
+        if not args.source:
+            args.source = preset_cfg["source_dir"]
+        if args.chat is None:
+            if args.target_kind == "topic" and preset_cfg.get("topic_id", 0) > 0:
+                args.chat = preset_cfg["forum_chat_id"]
+                if args.topic is None:
+                    args.topic = preset_cfg["topic_id"]
+            else:
+                args.chat = preset_cfg["channel_id"]
+                if args.topic is None:
+                    args.topic = 0
+        print(f"{CLR_CYAN}[PRESET GUDANG]{CLR_RESET} '{preset_key}' -> Source: {CLR_WHITE}{args.source}{CLR_RESET} | Target: {CLR_GREEN}{preset_cfg['channel_title'] if args.chat == preset_cfg['channel_id'] else '#Gudang [TD] Topik ' + str(args.topic)}{CLR_RESET} ({args.chat})")
+
+    if not args.source:
+        args.source = DEFAULT_SOURCE_DIR
+
+    # Jika --channel-name diberikan, cari di registry atau preset
+    if args.channel_name and args.chat is None:
+        q_low = args.channel_name.strip().lower()
+        reg = load_channel_registry(repo_root).get("channels", {})
+        found_ch = None
+        for _, info in reg.items():
+            title = info.get("channel_title", "")
+            if q_low in title.lower():
+                found_ch = (int(info["channel_id"]), title)
+                break
+        if not found_ch:
+            for cfg in GUDANG_PRESETS.values():
+                if q_low in cfg["channel_title"].lower():
+                    found_ch = (int(cfg["channel_id"]), cfg["channel_title"])
+                    break
+        if not found_ch:
+            print(f"{CLR_RED}[ERROR] Channel dengan nama '{args.channel_name}' tidak ditemukan di channel_registry.{CLR_RESET}")
+            ledger.close()
+            return 1
+        args.chat = found_ch[0]
+        if args.topic is None:
+            args.topic = 0
+
+    if args.chat is None:
+        args.chat = DEFAULT_TARGET_CHAT
+    if args.topic is None:
+        args.topic = DEFAULT_TOPIC_ID if args.chat == DEFAULT_TARGET_CHAT else 0
+
+    # 1. Inisialisasi Pool Multi-Account terlebih dahulu (diperlukan untuk fetch topik/channel & upload)
     filter_list = [a.strip() for a in args.accounts.split(",") if a.strip()] if args.accounts else None
     pool = await build_account_pool(repo_root, args.chat, filter_accounts=filter_list)
 
-    # 2. Ambil daftar topik forum di grup target
-    topics = await fetch_forum_topics(pool.accounts[0].client, pool.accounts[0].entity)
-    chat_title = getattr(pool.accounts[0].entity, "title", str(args.chat))
+    target_ent = pool.accounts[0].entity
+    chat_title = getattr(target_ent, "title", str(args.chat))
+    is_forum = bool(getattr(target_ent, "forum", False))
+
+    # 2. Ambil daftar topik forum HANYA jika target adalah supergroup forum
+    topics: List[Dict[str, Any]] = []
+    if is_forum:
+        topics = await fetch_forum_topics(pool.accounts[0].client, target_ent)
 
     # 2.1 Mode List Topics (--list-topics)
     if args.list_topics:
-        print_topics_table(topics, chat_title=chat_title, active_topic_id=args.topic)
+        if is_forum:
+            print_topics_table(topics, chat_title=chat_title, active_topic_id=args.topic)
+        else:
+            print(f"{CLR_YELLOW}[INFO]{CLR_RESET} Target '{chat_title}' ({args.chat}) adalah Channel Broadcast (bukan grup forum).")
         await pool.disconnect_all()
         ledger.close()
         return 0
 
-    # 2.2 Mode Pemilihan Topik Interaktif (--select-topic / -i / --interactive)
+    # 2.2 Mode Pemilihan Topik Interaktif / Nama Topik (hanya untuk grup forum)
     target_topic_name = ""
-    if args.select_topic:
-        args.topic, target_topic_name = prompt_select_topic(topics, default_topic_id=args.topic, chat_title=chat_title)
-    elif args.topic_name:
-        matched = [t for t in topics if args.topic_name.lower() in t['title'].lower()]
-        if not matched:
-            print(f"{CLR_RED}[ERROR] Topik dengan nama '{args.topic_name}' tidak ditemukan di '{chat_title}'!{CLR_RESET}")
-            print_topics_table(topics, chat_title=chat_title)
-            await pool.disconnect_all()
-            ledger.close()
-            return 1
-        args.topic = matched[0]['id']
-        target_topic_name = matched[0]['title']
-        print(f"{CLR_GREEN}[TOPIK DITEMUKAN]{CLR_RESET} Menggunakan topik: {CLR_BOLD}{target_topic_name}{CLR_RESET} (ID: {args.topic})\n")
+    if is_forum:
+        if args.select_topic:
+            args.topic, target_topic_name = prompt_select_topic(topics, default_topic_id=args.topic, chat_title=chat_title)
+        elif args.topic_name:
+            matched = [t for t in topics if args.topic_name.lower() in t['title'].lower()]
+            if not matched:
+                print(f"{CLR_RED}[ERROR] Topik dengan nama '{args.topic_name}' tidak ditemukan di '{chat_title}'!{CLR_RESET}")
+                print_topics_table(topics, chat_title=chat_title)
+                await pool.disconnect_all()
+                ledger.close()
+                return 1
+            args.topic = matched[0]['id']
+            target_topic_name = matched[0]['title']
+            print(f"{CLR_GREEN}[TOPIK DITEMUKAN]{CLR_RESET} Menggunakan topik: {CLR_BOLD}{target_topic_name}{CLR_RESET} (ID: {args.topic})\n")
+        else:
+            curr_t = next((t for t in topics if t['id'] == args.topic), None)
+            target_topic_name = curr_t['title'] if curr_t else f"Topic {args.topic}"
     else:
-        curr_t = next((t for t in topics if t['id'] == args.topic), None)
-        target_topic_name = curr_t['title'] if curr_t else f"Topic {args.topic}"
+        args.topic = 0
+        target_topic_name = "Channel Broadcast (Direct Post)"
 
     source_dir = Path(args.source)
     if not source_dir.exists():
@@ -735,13 +1010,16 @@ async def run_uploader(args):
     print(f"\n{CLR_BOLD}{CLR_CYAN}========================================================================{CLR_RESET}")
     print(f"{CLR_BOLD}{CLR_WHITE} AutoGram Multi-Account Smart Media Uploader{CLR_RESET}")
     print(f"{CLR_CYAN} Target Chat        : {CLR_WHITE}{chat_title} ({args.chat}){CLR_RESET}")
-    print(f"{CLR_CYAN} Target Topik       : {CLR_GREEN}{target_topic_name} (ID: {args.topic}){CLR_RESET}")
+    if is_forum:
+        print(f"{CLR_CYAN} Target Topik       : {CLR_GREEN}{target_topic_name} (ID: {args.topic}){CLR_RESET}")
+    else:
+        print(f"{CLR_CYAN} Tipe Target        : {CLR_GREEN}{target_topic_name}{CLR_RESET}")
     print(f"{CLR_CYAN} Source Directory   : {CLR_WHITE}{source_dir}{CLR_RESET}")
     print(f"{CLR_CYAN} Batch Limit        : {CLR_GREEN}{args.limit} media per running{CLR_RESET}")
     print(f"{CLR_CYAN} Multi-Account Mode : {CLR_MAGENTA}Round-Robin Load Balance + Instant Anti-FloodWait Failover{CLR_RESET}")
     print(f"{CLR_BOLD}{CLR_CYAN}========================================================================{CLR_RESET}\n")
 
-    # 3. Bersihkan sisa file yang sebelumnya sudah sukses di-upload (Crash recovery)
+    # 3. Bersihkan sisa file yang sebelumnya sudah sukses di-upload (Crash recovery + Cross-DB dedup)
     all_raw_files = [
         source_dir / f for f in os.listdir(source_dir)
         if (source_dir / f).is_file() and f.lower().endswith(SUPPORTED_EXTENSIONS)
@@ -759,13 +1037,20 @@ async def run_uploader(args):
         except OSError:
             continue
         prev_msg_id = ledger.is_already_uploaded(file_path.name, size, chat_id=args.chat, topic_id=args.topic)
-        if prev_msg_id:
-            print(f"  {CLR_YELLOW}[RECOVERED]{CLR_RESET} File '{file_path.name}' sudah ada di Telegram (Msg ID: {prev_msg_id}). Menghapus duplikat lokal...")
-            try:
-                file_path.unlink(missing_ok=True)
+        prev_desc = str(prev_msg_id) if prev_msg_id else check_autogram_app_already_uploaded(
+            file_path.name, size, args.chat, args.topic, ledger_dir
+        )
+        if prev_desc:
+            if args.dry_run:
+                print(f"  {CLR_YELLOW}[DRY-RUN DUPLIKAT]{CLR_RESET} File '{file_path.name}' sudah ada di Telegram (Msg: {prev_desc}) -> akan dilewati/dibersihkan saat eksekusi nyata.")
                 recovered_count += 1
-            except Exception as e:
-                print(f"    {CLR_RED}Gagal menghapus file yang pulih: {e}{CLR_RESET}")
+            else:
+                print(f"  {CLR_YELLOW}[RECOVERED]{CLR_RESET} File '{file_path.name}' sudah ada di Telegram (Msg: {prev_desc}). Menghapus duplikat lokal...")
+                try:
+                    file_path.unlink(missing_ok=True)
+                    recovered_count += 1
+                except Exception as e:
+                    print(f"    {CLR_RED}Gagal menghapus file yang pulih: {e}{CLR_RESET}")
         else:
             clean_files.append(file_path)
 
@@ -895,15 +1180,18 @@ async def run_uploader(args):
                     bar_len = 26
                     filled = int(bar_len * current / total) if total > 0 else 0
                     bar = "█" * filled + "░" * (bar_len - filled)
-                    sys.stdout.write(f"\r  {CLR_BLUE}[{current_acc.label}]{CLR_RESET} [{bar}] {pct:5.1f}% | {format_size(int(current))}/{format_size(int(total))}")
+                    stat_str = f"{current:.1f}/{int(total)} file" if total <= 50 else f"{format_size(int(current))}/{format_size(int(total))}"
+                    sys.stdout.write(f"\r  {CLR_BLUE}[{current_acc.label}]{CLR_RESET} [{bar}] {pct:5.1f}% | {stat_str}")
                     sys.stdout.flush()
 
                 await current_acc.ensure_connected()
+                send_reply_to = args.topic if (is_forum and args.topic and args.topic > 0) else None
                 res_messages = await current_acc.client.send_file(
                     current_acc.entity,
                     file_paths_str,
-                    reply_to=args.topic,
+                    reply_to=send_reply_to,
                     silent=True,
+                    supports_streaming=(not album_obj.force_document),
                     force_document=album_obj.force_document,
                     progress_callback=upload_progress
                 )
@@ -969,7 +1257,10 @@ async def run_uploader(args):
                     ledger.record_success(
                         orig_file.name, f_size, f_sha256, msg_obj.id, args.chat, args.topic, current_acc.label
                     )
-                    try_sync_to_autogram_db(repo_root, orig_file.name, f_size, msg_obj.id, args.chat, args.topic)
+                    try_sync_to_autogram_db(
+                        repo_root, orig_file.name, f_size, f_sha256, msg_obj.id,
+                        args.chat, args.topic, current_acc.user_id, album_obj.force_document
+                    )
 
                     orig_file.unlink(missing_ok=True)
                     if not orig_file.exists():
@@ -1020,18 +1311,23 @@ async def run_uploader(args):
                 prep_p, is_tmp, _ = prepare_media_for_telegram(single_file, ffmpeg_bin, temp_prep_dir, 0, enable_transcode=enable_transcode)
                 try:
                     await single_acc.ensure_connected()
+                    send_reply_to = args.topic if (is_forum and args.topic and args.topic > 0) else None
                     s_res = await single_acc.client.send_file(
                         single_acc.entity,
                         str(prep_p),
-                        reply_to=args.topic,
+                        reply_to=send_reply_to,
                         silent=True,
+                        supports_streaming=(not album_obj.force_document),
                         force_document=album_obj.force_document
                     )
                     if s_res and s_res.id > 0:
                         f_sz = single_file.stat().st_size
                         f_sha = calculate_sha256(single_file)
                         ledger.record_success(single_file.name, f_sz, f_sha, s_res.id, args.chat, args.topic, single_acc.label)
-                        try_sync_to_autogram_db(repo_root, single_file.name, f_sz, s_res.id, args.chat, args.topic)
+                        try_sync_to_autogram_db(
+                            repo_root, single_file.name, f_sz, f_sha, s_res.id,
+                            args.chat, args.topic, single_acc.user_id, album_obj.force_document
+                        )
                         single_file.unlink(missing_ok=True)
                         uploaded_files_count += 1
                         deleted_files_count += 1
@@ -1083,10 +1379,13 @@ async def run_uploader(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="AutoGram Multi-Account Smart Media Uploader to Telegram Topic")
-    parser.add_argument("--source", default=DEFAULT_SOURCE_DIR, help=f"Folder source media (default: {DEFAULT_SOURCE_DIR})")
-    parser.add_argument("--chat", type=int, default=DEFAULT_TARGET_CHAT, help=f"Target Telegram Chat/Supergroup ID (default: {DEFAULT_TARGET_CHAT})")
-    parser.add_argument("--topic", type=int, default=DEFAULT_TOPIC_ID, help=f"Target Topic ID (default: {DEFAULT_TOPIC_ID})")
+    parser = argparse.ArgumentParser(description="AutoGram Multi-Account Smart Media Uploader to Telegram Channel/Topic")
+    parser.add_argument("--source", default="", help=f"Folder source media (otomatis terdeteksi jika memakai --preset atau nama folder cocok; default: {DEFAULT_SOURCE_DIR})")
+    parser.add_argument("--preset", default="", help="Preset kategori Gudang (donghua3d, donghua_nsfw, anime_nsfw, nsfw_pict, twitter, vam_3d, 3d_mmd, anime_hentai, cosplay, nsfw_video, general)")
+    parser.add_argument("--target-kind", default="channel", choices=["channel", "topic"], help="Arahkan preset/folder ke Channel Privat '#Gudang - ...' (default: channel) atau Topik Supergroup '#Gudang [TD]' (topic)")
+    parser.add_argument("--channel-name", default="", help="Cari channel tujuan di registry berdasarkan nama (misal: --channel-name 'Donghua 3D')")
+    parser.add_argument("--chat", type=int, default=None, help=f"Target Telegram Channel/Supergroup ID (default otomatis sesuai preset atau {DEFAULT_TARGET_CHAT})")
+    parser.add_argument("--topic", type=int, default=None, help=f"Target Topic ID (untuk supergroup forum, default: {DEFAULT_TOPIC_ID}; otomatis 0 untuk channel broadcast)")
     parser.add_argument("--topic-name", default="", help="Cari dan pilih topik berdasarkan nama (misal: --topic-name 'NSFW Pict' atau 'Twitter')")
     parser.add_argument("--list-topics", action="store_true", help="Tampilkan seluruh daftar topik forum di grup target lalu keluar")
     parser.add_argument("--select-topic", "-i", "--interactive", action="store_true", help="Pilih topik secara interaktif dari daftar sebelum proses upload dimulai")

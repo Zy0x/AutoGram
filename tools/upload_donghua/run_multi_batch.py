@@ -8,6 +8,7 @@ Setiap batch dieksekusi dalam subproses bersih terisolasi.
 
 import sys
 import time
+import argparse
 import subprocess
 from pathlib import Path
 
@@ -15,17 +16,29 @@ def main():
     repo_root = Path(__file__).resolve().parent.parent.parent
     uploader_py = repo_root / "tools" / "upload_donghua" / "upload_donghua.py"
 
-    # Default: 3 batch @ 500 media = 1.500 media
-    total_batches = int(sys.argv[1]) if len(sys.argv) > 1 else 3
-    batch_limit = int(sys.argv[2]) if len(sys.argv) > 2 else 500
-    topic_id = int(sys.argv[3]) if len(sys.argv) > 3 else 8
-    source_dir = sys.argv[4] if len(sys.argv) > 4 else None
+    parser = argparse.ArgumentParser(description="AutoGram Multi-Batch Upload Runner")
+    parser.add_argument("batches", nargs="?", type=int, default=3, help="Jumlah batch (default: 3)")
+    parser.add_argument("limit", nargs="?", type=int, default=500, help="Limit media per batch (default: 500)")
+    parser.add_argument("topic", nargs="?", type=int, default=None, help="Topic ID opsional")
+    parser.add_argument("source", nargs="?", default="", help="Folder source opsional")
+    parser.add_argument("--preset", default="", help="Preset kategori Gudang (mis. donghua3d)")
+    parser.add_argument("--target-kind", default="channel", choices=["channel", "topic"], help="Target channel atau topic")
+    parser.add_argument("--chat", type=int, default=None, help="Target Chat/Channel ID eksplisit")
+    args = parser.parse_args()
+
+    total_batches = args.batches
+    batch_limit = args.limit
 
     print("=" * 80)
     print(f" AUTOGRAM MULTI-BATCH RUNNER: {total_batches} BATCH x {batch_limit} MEDIA (TOTAL: {total_batches * batch_limit})")
-    print(f" Target Topik : ID {topic_id}")
-    if source_dir:
-        print(f" Source Folder: {source_dir}")
+    if args.preset:
+        print(f" Preset       : {args.preset} ({args.target_kind})")
+    if args.chat is not None:
+        print(f" Target Chat  : {args.chat}")
+    if args.topic is not None:
+        print(f" Target Topik : ID {args.topic}")
+    if args.source:
+        print(f" Source Folder: {args.source}")
     print("=" * 80 + "\n")
 
     start_all = time.time()
@@ -38,11 +51,17 @@ def main():
             sys.executable,
             "-u",
             str(uploader_py),
-            "--topic", str(topic_id),
-            "--limit", str(batch_limit)
+            "--limit", str(batch_limit),
+            "--target-kind", args.target_kind,
         ]
-        if source_dir:
-            cmd.extend(["--source", source_dir])
+        if args.preset:
+            cmd.extend(["--preset", args.preset])
+        if args.chat is not None:
+            cmd.extend(["--chat", str(args.chat)])
+        if args.topic is not None:
+            cmd.extend(["--topic", str(args.topic)])
+        if args.source:
+            cmd.extend(["--source", args.source])
 
         ret = subprocess.run(cmd)
         if ret.returncode != 0:

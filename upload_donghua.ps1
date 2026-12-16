@@ -14,12 +14,17 @@ $Host.UI.RawUI.WindowTitle = "AutoGram Smart Media Uploader - Topic Donghua NSFW
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $PythonScript = Join-Path $ScriptDir "tools\upload_donghua\upload_donghua.py"
+$VenvPython = "F:\Dev\toolchains\py-autogram\Scripts\python.exe"
 
-if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+if (Test-Path -LiteralPath $VenvPython) {
+    $PythonBin = $VenvPython
+} elseif (Get-Command python -ErrorAction SilentlyContinue) {
+    $PythonBin = "python"
+} else {
     Write-Host "[ERROR] Python tidak terdeteksi di PATH sistem." -ForegroundColor Red
     exit 1
 }
 
 $env:PYTHONUNBUFFERED = "1"
-& python -u $PythonScript $ArgsList
+& $PythonBin -u $PythonScript @ArgsList
 exit $LASTEXITCODE
