@@ -689,17 +689,51 @@ def prepare_media_for_telegram(
     ffmpeg_bin: Optional[Path],
     temp_dir: Path,
     item_index: int = 0,
-    enable_transcode: bool = False
+    enable_transcode: bool = False,
+    dry_run: bool = False,
 ) -> Tuple[Path, bool, str]:
     """
     Menyiapkan media sebelum dikirimkan ke Telegram.
-    - Jika enable_transcode=False (default Dokumen Asli): berkas dilewatkan langsung 100% utuh tanpa konversi.
+    - Untuk berkas .mp4 berkontainer non-standar (misal MPEG-TS berakhiran .mp4), lakukan remux
+      lossless (-c copy +faststart) agar dimensi & streaming metadata valid di Telegram.
+    - Jika enable_transcode=False: berkas lainnya dilewatkan langsung 100% utuh tanpa konversi.
     - Jika enable_transcode=True: format non-standar dikonversi ke JPEG Q95 / MP4 via FFmpeg.
     """
+    ext = file_path.suffix.lower()
+    if ext == ".mp4":
+        try:
+            attrs, _ = utils.get_attributes(str(file_path), supports_streaming=True)
+            v_attr = next((a for a in attrs if isinstance(a, types.DocumentAttributeVideo)), None)
+            needs_remux = (v_attr is None or v_attr.w <= 1 or v_attr.h <= 1 or v_attr.duration <= 0)
+        except Exception:
+            needs_remux = True
+        if needs_remux and ffmpeg_bin:
+            if dry_run:
+                return file_path, False, "needs_lossless_remux"
+            temp_dir.mkdir(parents=True, exist_ok=True)
+            out_mp4 = temp_dir / f"{file_path.stem}_{os.getpid()}_{item_index}_{int(time.time()*1000)}.mp4"
+            cmd = [
+                str(ffmpeg_bin),
+                "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+                "-i", str(file_path),
+                "-c:v", "copy", "-c:a", "copy", "-movflags", "+faststart",
+                str(out_mp4),
+            ]
+            try:
+                res = subprocess.run(cmd, capture_output=True, timeout=120)
+                if res.returncode == 0 and out_mp4.is_file() and out_mp4.stat().st_size > 0:
+                    return out_mp4, True, "mp4_lossless_remux"
+                out_mp4.unlink(missing_ok=True)
+                err_str = res.stderr.decode("utf-8", errors="ignore").strip()
+                print(f"  {CLR_RED}[CORRUPT/SKIP]{CLR_RESET} {file_path.name} gagal diparsing/remux ({err_str}) - dilewati & tetap aman di disk.")
+                return file_path, False, "corrupt_skip"
+            except Exception as ex:
+                out_mp4.unlink(missing_ok=True)
+                print(f"  {CLR_YELLOW}[WARN] Gagal remux {file_path.name}: {ex}{CLR_RESET}")
+                return file_path, False, "corrupt_skip"
+
     if not enable_transcode:
         return file_path, False, "passthrough_original"
-
-    ext = file_path.suffix.lower()
 
     if ext in IMAGE_TRANSCODE_EXTS:
         if not ffmpeg_bin:
@@ -1073,7 +1107,7 @@ async def run_uploader(args):
 
     # 4. Inisialisasi Mode Format & Engine AutoGram
     enable_transcode = (args.mode == "transcode")
-    ffmpeg_bin = find_ffmpeg_binary(repo_root) if enable_transcode else None
+    ffmpeg_bin = find_ffmpeg_binary(repo_root)
     if enable_transcode:
         if ffmpeg_bin:
             print(f"\n{CLR_BLUE}[TRANSCODER ENGINE]{CLR_RESET} FFmpeg AutoGram terdeteksi: {CLR_GREEN}{ffmpeg_bin}{CLR_RESET} (Mode Transcode Aktif)")
@@ -1088,7 +1122,7 @@ async def run_uploader(args):
         print(f"  ✔ PNG/WebP/dll -> Dokumen Asli Lossless (100% Bit-Exact Uncompressed, Maksimal {args.album_size} media/grup)")
 
     temp_prep_dir = Path(tempfile.gettempdir()) / "autogram_upload_prep"
-    if enable_transcode:
+    if enable_transcode or ffmpeg_bin:
         temp_prep_dir.mkdir(parents=True, exist_ok=True)
 
     # 3. Analisis & Rencana Pengiriman Cerdas AutoGram (Grid & Album Management)
@@ -1121,14 +1155,24 @@ async def run_uploader(args):
         is_doc = album_obj.force_document
         type_badge = f"{CLR_YELLOW}[DOKUMEN ASLI]{CLR_RESET}" if is_doc else f"{CLR_CYAN}[KOLASE GRID]{CLR_RESET}"
 
-        # Siapkan media (jika mode transcode diaktifkan)
+        # Siapkan media (transcode atau remux lossless MP4 bila diperlukan)
         prepared_items: List[Tuple[Path, Path, bool, str]] = []
         for f_idx, orig_f in enumerate(album_files):
-            prep_p, is_tmp, t_type = prepare_media_for_telegram(orig_f, ffmpeg_bin, temp_prep_dir, f_idx, enable_transcode=enable_transcode)
+            prep_p, is_tmp, t_type = prepare_media_for_telegram(
+                orig_f, ffmpeg_bin, temp_prep_dir, f_idx,
+                enable_transcode=enable_transcode, dry_run=args.dry_run
+            )
+            if t_type == "corrupt_skip":
+                continue
             if is_tmp:
-                print(f"  ⚡ {CLR_YELLOW}[TRANSCODE]{CLR_RESET} {orig_f.name} ({orig_f.suffix}) -> {prep_p.name} ({format_size(prep_p.stat().st_size)})")
+                tag = "REMUX LOSSLESS" if t_type == "mp4_lossless_remux" else "TRANSCODE"
+                print(f"  ⚡ {CLR_YELLOW}[{tag}]{CLR_RESET} {orig_f.name} ({orig_f.suffix}) -> {prep_p.name} ({format_size(prep_p.stat().st_size)})")
             prepared_items.append((orig_f, prep_p, is_tmp, t_type))
 
+        if not prepared_items:
+            continue
+
+        album_files = [item[0] for item in prepared_items]
         file_paths_str = [str(item[1]) for item in prepared_items]
         album_bytes = sum(item[1].stat().st_size for item in prepared_items)
 
@@ -1136,8 +1180,13 @@ async def run_uploader(args):
             acc, _ = pool.get_account_for_album()
             acc_name = acc.display_name() if acc else "DryRun-Sim"
             print(f"{CLR_BOLD}[GRUP {album_idx:02d}/{total_albums:02d}] {type_badge} [{CLR_MAGENTA}Akun: {acc_name}{CLR_RESET}] Mengirim {len(album_files)} berkas ({format_size(album_bytes)})...")
-            for orig_f, prep_p, is_tmp, _ in prepared_items:
-                note = f" -> Transcoded to {prep_p.name}" if is_tmp else ""
+            for orig_f, prep_p, is_tmp, t_type in prepared_items:
+                if t_type == "needs_lossless_remux":
+                    note = " -> Auto lossless MP4 remux saat upload"
+                elif is_tmp:
+                    note = f" -> Transcoded to {prep_p.name}"
+                else:
+                    note = ""
                 print(f"  -> {CLR_WHITE}{orig_f.name}{CLR_RESET} ({format_size(orig_f.stat().st_size)}){note}")
             print(f"  {CLR_YELLOW}[DRY-RUN]{CLR_RESET} Simulasi upload sukses.")
             uploaded_files_count += len(album_files)
