@@ -1368,9 +1368,9 @@ async def run_uploader(args):
                     await asyncio.sleep(2)
 
             except FloodWaitError as e:
-                current_acc.flood_until = time.time() + e.seconds
+                current_acc.flood_until = time.time() + e.seconds + 2
                 print(f"\n  {CLR_YELLOW}[ANTI-FLOODWAIT] Akun '{current_acc.label}' terkena limit {e.seconds}s.{CLR_RESET}")
-                
+
                 # FAILOVER SEKETIKA KE AKUN LAIN TANPA JEDA
                 failover_acc = pool.get_failover_account(current_acc)
                 if failover_acc:
@@ -1379,13 +1379,20 @@ async def run_uploader(args):
                     attempts -= 1  # Jangan kurangi jatah attempt jika murni failover
                     await asyncio.sleep(0.5)
                 else:
-                    print(f"  {CLR_YELLOW}[INFO] Tidak ada akun cadangan lain yang bebas floodwait. Menunggu {e.seconds}s...{CLR_RESET}")
-                    for s in range(e.seconds, 0, -1):
-                        if g_shutdown_requested:
+                    # Tunggu cooldown TERPENDEK di antara seluruh akun, bukan selalu akun terakhir
+                    min_wait = min(acc.cooldown_remaining() for acc in pool.accounts)
+                    next_acc = min(pool.accounts, key=lambda a: a.cooldown_remaining())
+                    print(f"  {CLR_YELLOW}[INFO] Kedua akun sedang cooldown. Menunggu cooldown terpendek {min_wait}s (akun '{next_acc.label}')...{CLR_RESET}")
+                    while not g_shutdown_requested:
+                        ready_acc, rem_wait = pool.get_account_for_album()
+                        if ready_acc:
+                            current_acc = ready_acc
+                            attempts -= 1
+                            print(f"\n  {CLR_GREEN}[COOLDOWN SELESAI]{CLR_RESET} Melanjutkan via {CLR_BOLD}{current_acc.display_name()}{CLR_RESET}!")
                             break
-                        sys.stdout.write(f"\r  Cooldown {current_acc.label}: {s:02d}s tersisa...")
+                        sys.stdout.write(f"\r  Cooldown terpendek ({next_acc.label}): {rem_wait:02d}s tersisa...")
                         sys.stdout.flush()
-                        await asyncio.sleep(1)
+                        await asyncio.sleep(min(5, max(1, rem_wait)))
                     print()
 
             except SlowModeWaitError as e:
