@@ -481,55 +481,83 @@ def match_preset_by_name_or_source(preset_arg: str, source_arg: str) -> Optional
     return None
 
 
-def check_autogram_app_already_uploaded(
-    filename: str,
-    file_size: int,
-    chat_id: int,
-    topic_id: int,
-    ledger_dir: Path,
-) -> Optional[str]:
+class CrossDbIndex:
     """
-    Cek duplikat lintas-database di telegram_migrator.db (dan jejak migrasi supergroup -> channel).
-    Mengembalikan string deskripsi Msg ID jika sudah pernah ter-upload ke target/channel terkait.
+    Indeks lookup cepat sekali-muat dari upload_ledger_donghua.sqlite,
+    telegram_migrator.db, dan migration_ledger_gudang.sqlite.
     """
-    data_dir = Path(os.environ.get("AUTOGRAM_DATA_DIR", r"E:\Data\AutoGram-Data\prod"))
-    app_db = data_dir / "database" / "telegram_migrator.db"
-    if not app_db.exists():
-        return None
-    try:
-        conn = sqlite3.connect(str(app_db), timeout=5.0)
-        row = conn.execute(
-            "SELECT telegram_message_id, destination_id, topic_id FROM upload_ledger WHERE filename = ? AND file_size = ? AND destination_id = ? AND topic_id = ? LIMIT 1",
-            (filename, file_size, str(chat_id), topic_id),
-        ).fetchone()
-        if row and row[0]:
-            conn.close()
-            return f"{row[0]} (AutoGram DB)"
+    def __init__(self, ledger_dir: Path, ledger: UploadLedger, chat_id: int, topic_id: int):
+        self.by_name_sz: Dict[Tuple[str, int], str] = {}
+        self.by_sha: Dict[str, str] = {}
 
-        # Jika target adalah channel hasil migrasi dari topik #Gudang [TD], cek apakah file sudah ter-upload ke topik asalnya & ikut termigrasi ke channel
+        # 1. Dari upload_ledger_donghua.sqlite (target langsung + topik sumber yang termigrasi ke channel ini)
+        src_topics_for_target = set()
         mig_db = ledger_dir / "migration_ledger_gudang.sqlite"
+        copied_map: Dict[Tuple[str, int, int], str] = {}
         if mig_db.exists() and str(chat_id) != str(DEFAULT_TARGET_CHAT):
-            rows_src = conn.execute(
-                "SELECT telegram_message_id, destination_id, topic_id FROM upload_ledger WHERE filename = ? AND file_size = ? AND telegram_message_id IS NOT NULL",
-                (filename, file_size),
-            ).fetchall()
-            if rows_src:
+            try:
                 mconn = sqlite3.connect(str(mig_db), timeout=5.0)
-                for src_msg_id, src_dest, src_topic in rows_src:
-                    m_row = mconn.execute(
-                        "SELECT target_msg_id FROM copied_messages WHERE source_chat_id = ? AND source_topic_id = ? AND source_msg_id = ? AND target_channel_id = ? LIMIT 1",
-                        (str(src_dest), int(src_topic), int(src_msg_id), int(chat_id)),
-                    ).fetchone()
-                    if m_row:
-                        tgt_id_str = str(m_row[0]) if m_row[0] else f"Topic {src_topic}->{src_msg_id}"
-                        mconn.close()
-                        conn.close()
-                        return f"{tgt_id_str} (Migrated dari Topic {src_topic} Msg {src_msg_id})"
+                for row in mconn.execute(
+                    "SELECT DISTINCT source_chat_id, source_topic_id FROM channel_map WHERE target_channel_id = ?",
+                    (int(chat_id),),
+                ):
+                    src_topics_for_target.add((str(row[0]), int(row[1])))
+                for row in mconn.execute(
+                    "SELECT source_chat_id, source_topic_id, source_msg_id, target_msg_id FROM copied_messages WHERE target_channel_id = ?",
+                    (int(chat_id),),
+                ):
+                    copied_map[(str(row[0]), int(row[1]), int(row[2]))] = str(row[3] or f"Topic {row[1]}->{row[2]}")
                 mconn.close()
-        conn.close()
-    except Exception:
-        pass
-    return None
+            except Exception:
+                pass
+
+        try:
+            for fn, fsz, sha, mid, cid, tid in ledger.conn.execute(
+                "SELECT filename, file_size, sha256, telegram_message_id, chat_id, topic_id FROM upload_ledger"
+            ):
+                cid_s, tid_i = str(cid), int(tid)
+                if cid_s == str(chat_id) and tid_i == int(topic_id):
+                    desc = str(mid)
+                elif (cid_s, tid_i, int(mid)) in copied_map:
+                    desc = f"{copied_map[(cid_s, tid_i, int(mid))]} (Migrated dari Topic {tid_i} Msg {mid})"
+                elif (cid_s, tid_i) in src_topics_for_target:
+                    desc = f"Topic {tid_i} Msg {mid} (Migrated)"
+                else:
+                    continue
+                self.by_name_sz.setdefault((fn, int(fsz)), desc)
+                if sha:
+                    self.by_sha.setdefault(sha, desc)
+        except Exception:
+            pass
+
+        # 2. Dari AutoGram Desktop DB (telegram_migrator.db)
+        data_dir = Path(os.environ.get("AUTOGRAM_DATA_DIR", r"E:\Data\AutoGram-Data\prod"))
+        app_db = data_dir / "database" / "telegram_migrator.db"
+        if app_db.exists():
+            try:
+                aconn = sqlite3.connect(str(app_db), timeout=5.0)
+                for fn, fsz, sha, mid, dest, tid in aconn.execute(
+                    "SELECT filename, file_size, prepared_sha256, telegram_message_id, destination_id, topic_id FROM upload_ledger WHERE telegram_message_id IS NOT NULL"
+                ):
+                    dest_s, tid_i = str(dest), int(tid)
+                    if dest_s == str(chat_id) and tid_i == int(topic_id):
+                        desc = f"{mid} (AutoGram DB)"
+                    elif (dest_s, tid_i, int(mid)) in copied_map:
+                        desc = f"{copied_map[(dest_s, tid_i, int(mid))]} (Migrated dari Topic {tid_i} Msg {mid})"
+                    else:
+                        continue
+                    self.by_name_sz.setdefault((fn, int(fsz)), desc)
+                    if sha:
+                        self.by_sha.setdefault(sha, desc)
+                aconn.close()
+            except Exception:
+                pass
+
+    def lookup_name_size(self, filename: str, file_size: int) -> Optional[str]:
+        return self.by_name_sz.get((filename, int(file_size)))
+
+    def lookup_sha(self, sha256_hash: str) -> Optional[str]:
+        return self.by_sha.get(sha256_hash)
 
 
 def try_sync_to_autogram_db(
@@ -635,14 +663,75 @@ class PlannedAlbum:
         self.force_document = (album_type == "document")
 
 
+TELEGRAM_NATIVE_PHOTO_MAX_BYTES = 10 * 1024 * 1024  # 10 MB
+
+
+def _probe_jpeg_dims(path: Path) -> Optional[Tuple[int, int]]:
+    try:
+        with open(path, "rb") as f:
+            head = f.read(65536)
+            if not head.startswith(b"\xff\xd8\xff"):
+                return None
+            f.seek(0)
+            data = f.read()
+        i = 2
+        n = len(data)
+        while i + 9 < n:
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            if marker == 0xFF:
+                i += 1
+                continue
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                h, w = struct.unpack(">HH", data[i + 5 : i + 9])
+                return (w, h)
+            if marker in (0xD8, 0xD9) or (0xD0 <= marker <= 0xD7):
+                i += 2
+                continue
+            if i + 4 > n:
+                break
+            seglen = struct.unpack(">H", data[i + 2 : i + 4])[0]
+            if seglen < 2:
+                break
+            i += 2 + seglen
+    except Exception:
+        return None
+    return None
+
+
 def is_native_visual(path: Path) -> bool:
     """
     Sesuai autogram-core/src/transfer/quality.rs:
-    Hanya file berekstensi JPEG asli (.jpg, .jpeg, .jfif) dan MP4 yang masuk ke NativeVisual.
-    Seluruh format lainnya (PNG, WebP, GIF, BMP, TIFF, HEIC, MKV, ZIP, dll) masuk ke Dokumen Asli (DocumentGroup).
+    - Magic bytes mengalahkan ekstensi (PNG/WebP berkamuflase .jpg dikirim sebagai Dokumen Asli).
+    - Gambar JPEG > 10 MB atau dimensi (w+h > 10.000 / rasio > 20:1) didemosikan ke Dokumen Asli agar tidak ditolak Telegram.
+    - MP4 berkontainer valid masuk ke NativeVisual.
     """
     ext = path.suffix.lower()
-    return ext in {".jpg", ".jpeg", ".jfif", ".mp4"}
+    if ext not in {".jpg", ".jpeg", ".jfif", ".mp4"}:
+        return False
+    try:
+        sz = path.stat().st_size
+        with open(path, "rb") as f:
+            hdr = f.read(16)
+    except OSError:
+        return False
+
+    if ext == ".mp4":
+        return True
+
+    # Pastikan benar-benar JPEG berdasarkan magic bytes
+    if not hdr.startswith(b"\xff\xd8\xff"):
+        return False
+    if sz > TELEGRAM_NATIVE_PHOTO_MAX_BYTES:
+        return False
+    dims = _probe_jpeg_dims(path)
+    if dims:
+        w, h = dims
+        if w <= 0 or h <= 0 or (w + h) > 10000 or (max(w, h) / max(1, min(w, h))) > 20:
+            return False
+    return True
 
 
 def plan_media_batches_clustered(files: List[Path], max_album_size: int = 10, mode: str = "auto_raw") -> List[PlannedAlbum]:
@@ -1053,7 +1142,7 @@ async def run_uploader(args):
     print(f"{CLR_CYAN} Multi-Account Mode : {CLR_MAGENTA}Round-Robin Load Balance + Instant Anti-FloodWait Failover{CLR_RESET}")
     print(f"{CLR_BOLD}{CLR_CYAN}========================================================================{CLR_RESET}\n")
 
-    # 3. Bersihkan sisa file yang sebelumnya sudah sukses di-upload (Crash recovery + Cross-DB dedup)
+    # 3. Bersihkan sisa file yang sebelumnya sudah sukses di-upload + deduplikasi SHA-256 lintas-database & internal
     all_raw_files = [
         source_dir / f for f in os.listdir(source_dir)
         if (source_dir / f).is_file() and f.lower().endswith(SUPPORTED_EXTENSIONS)
@@ -1063,17 +1152,27 @@ async def run_uploader(args):
     total_in_folder = len(all_raw_files)
     print(f"{CLR_BLUE}[SCAN]{CLR_RESET} Ditemukan total {CLR_BOLD}{total_in_folder}{CLR_RESET} file di folder source.")
 
+    cross_idx = CrossDbIndex(ledger_dir, ledger, args.chat, args.topic)
     clean_files: List[Path] = []
+    seen_sha_map: Dict[str, Path] = {}
+    intra_dup_by_sha: Dict[str, List[Path]] = {}
     recovered_count = 0
+    sha_dup_pending = 0
+
     for file_path in all_raw_files:
         try:
             size = file_path.stat().st_size
         except OSError:
             continue
-        prev_msg_id = ledger.is_already_uploaded(file_path.name, size, chat_id=args.chat, topic_id=args.topic)
-        prev_desc = str(prev_msg_id) if prev_msg_id else check_autogram_app_already_uploaded(
-            file_path.name, size, args.chat, args.topic, ledger_dir
-        )
+        if size <= 0:
+            continue
+
+        prev_desc = cross_idx.lookup_name_size(file_path.name, size)
+        f_sha: Optional[str] = None
+        if not prev_desc:
+            f_sha = calculate_sha256(file_path)
+            prev_desc = cross_idx.lookup_sha(f_sha)
+
         if prev_desc:
             if args.dry_run:
                 print(f"  {CLR_YELLOW}[DRY-RUN DUPLIKAT]{CLR_RESET} File '{file_path.name}' sudah ada di Telegram (Msg: {prev_desc}) -> akan dilewati/dibersihkan saat eksekusi nyata.")
@@ -1085,11 +1184,22 @@ async def run_uploader(args):
                     recovered_count += 1
                 except Exception as e:
                     print(f"    {CLR_RED}Gagal menghapus file yang pulih: {e}{CLR_RESET}")
-        else:
-            clean_files.append(file_path)
+            continue
+
+        if f_sha is None:
+            f_sha = calculate_sha256(file_path)
+        if f_sha in seen_sha_map:
+            intra_dup_by_sha.setdefault(f_sha, []).append(file_path)
+            sha_dup_pending += 1
+            continue
+
+        seen_sha_map[f_sha] = file_path
+        clean_files.append(file_path)
 
     if recovered_count > 0:
-        print(f"{CLR_GREEN}[RECOVERY]{CLR_RESET} Berhasil membersihkan {recovered_count} file yang sudah ter-upload dari sesi sebelumnya.\n")
+        print(f"{CLR_GREEN}[RECOVERY]{CLR_RESET} Terdeteksi {recovered_count} file yang sudah ter-upload dari sesi/arsip sebelumnya.")
+    if sha_dup_pending > 0:
+        print(f"{CLR_YELLOW}[DEDUP LOKAL]{CLR_RESET} Terdeteksi {sha_dup_pending} file duplikat hash identik di folder source (akan dibersihkan otomatis setelah file induknya terverifikasi di Telegram).")
 
     if not clean_files:
         print(f"{CLR_GREEN}{CLR_BOLD}[SELESAI]{CLR_RESET} Tidak ada file baru yang perlu di-upload di '{source_dir}'. Semua beres!")
@@ -1316,6 +1426,18 @@ async def run_uploader(args):
                         album_deleted += 1
                         freed_bytes += f_size
 
+                    # Bersihkan salinan duplikat lokal ber-SHA256 sama setelah file induk terkonfirmasi Telegram
+                    for dup_f in intra_dup_by_sha.pop(f_sha256, []):
+                        try:
+                            if dup_f.exists():
+                                dup_sz = dup_f.stat().st_size
+                                dup_f.unlink(missing_ok=True)
+                                if not dup_f.exists():
+                                    deleted_files_count += 1
+                                    freed_bytes += dup_sz
+                        except Exception:
+                            pass
+
                     # Bersihkan file temporary transcode jika ada
                     if is_temp and prep_file.exists():
                         prep_file.unlink(missing_ok=True)
@@ -1381,6 +1503,16 @@ async def run_uploader(args):
                         uploaded_files_count += 1
                         deleted_files_count += 1
                         freed_bytes += f_sz
+                        for dup_f in intra_dup_by_sha.pop(f_sha, []):
+                            try:
+                                if dup_f.exists():
+                                    dup_sz = dup_f.stat().st_size
+                                    dup_f.unlink(missing_ok=True)
+                                    if not dup_f.exists():
+                                        deleted_files_count += 1
+                                        freed_bytes += dup_sz
+                            except Exception:
+                                pass
                         single_acc.uploaded_files += 1
                         print(f"    {CLR_GREEN}[OK]{CLR_RESET} [{single_acc.label}] {single_file.name} -> Msg ID {s_res.id} (Dihapus)")
                         await asyncio.sleep(1.0)
