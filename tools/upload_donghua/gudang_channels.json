@@ -5,16 +5,25 @@
     {
       "key": "3d_mmd",
       "title": "#Gudang - 3D & MMD",
-      "folder": "#Gudang - 3D & MMD",
+      "folder": "3D & MMD",
       "channel_id": -1005924655694,
       "topic_id": 0,
       "topic_title": "",
       "aliases": ["3d_mmd", "3d & mmd", "mmd"]
     },
     {
+      "key": "anime_3d",
+      "title": "#Gudang - Anime 3D",
+      "folder": "Anime 3D",
+      "channel_id": null,
+      "topic_id": 0,
+      "topic_title": "",
+      "aliases": ["anime_3d", "anime 3d", "anime3d"]
+    },
+    {
       "key": "anime_hentai",
       "title": "#Gudang - Anime Hentai",
-      "folder": "#Gudang - Anime Hentai",
+      "folder": "Anime Hentai",
       "channel_id": -1006073210938,
       "topic_id": 7,
       "topic_title": "Anime Hentai",
@@ -23,16 +32,25 @@
     {
       "key": "anime_nsfw",
       "title": "#Gudang - Anime NSFW",
-      "folder": "#Gudang - Anime NSFW",
+      "folder": "Anime NSFW",
       "channel_id": -1005921641502,
       "topic_id": 9929,
       "topic_title": "Anime NSFW",
       "aliases": ["anime_nsfw", "anime nsfw"]
     },
     {
+      "key": "av",
+      "title": "#Gudang - AV",
+      "folder": "AV",
+      "channel_id": -1002458136067,
+      "topic_id": 0,
+      "topic_title": "",
+      "aliases": ["av"]
+    },
+    {
       "key": "cosplay",
       "title": "#Gudang - Cosplay",
-      "folder": "#Gudang - Cosplay",
+      "folder": "Cosplay",
       "channel_id": -1005952864778,
       "topic_id": 0,
       "topic_title": "",
@@ -41,7 +59,7 @@
     {
       "key": "donghua3d",
       "title": "#Gudang - Donghua 3D",
-      "folder": "#Gudang - Donghua 3D",
+      "folder": "Donghua 3D",
       "channel_id": -1005796376889,
       "topic_id": 5,
       "topic_title": "Donghua 3D",
@@ -50,7 +68,7 @@
     {
       "key": "donghua_nsfw",
       "title": "#Gudang - Donghua NSFW",
-      "folder": "#Gudang - Donghua NSFW",
+      "folder": "Donghua NSFW",
       "channel_id": -1005663347180,
       "topic_id": 8,
       "topic_title": "Donghua NSFW",
@@ -59,7 +77,7 @@
     {
       "key": "general",
       "title": "#Gudang - General",
-      "folder": "#Gudang - General",
+      "folder": "General",
       "channel_id": -1005639709810,
       "topic_id": 1,
       "topic_title": "General",
@@ -68,7 +86,7 @@
     {
       "key": "nsfw_pict",
       "title": "#Gudang - NSFW Pict",
-      "folder": "#Gudang - NSFW Pict",
+      "folder": "NSFW Pict",
       "channel_id": -1005802138718,
       "topic_id": 15415,
       "topic_title": "NSFW Pict",
@@ -77,7 +95,7 @@
     {
       "key": "nsfw_video",
       "title": "#Gudang - NSFW Video",
-      "folder": "#Gudang - NSFW Video",
+      "folder": "NSFW Video",
       "channel_id": -1005795269861,
       "topic_id": 0,
       "topic_title": "",
@@ -86,7 +104,7 @@
     {
       "key": "twitter",
       "title": "#Gudang - Twitter",
-      "folder": "#Gudang - Twitter",
+      "folder": "Twitter",
       "channel_id": -1005840712842,
       "topic_id": 4,
       "topic_title": "Twitter",
@@ -95,7 +113,7 @@
     {
       "key": "vam_3d",
       "title": "#Gudang - VAM 3D",
-      "folder": "#Gudang - VAM 3D",
+      "folder": "VAM 3D",
       "channel_id": -1005754406384,
       "topic_id": 9,
       "topic_title": "VAM 3D",

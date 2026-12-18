@@ -57,7 +57,7 @@ except ImportError:
 # DEFAULT CONFIGURATION
 # =============================================================================
 DEFAULT_READY_ROOT = r"E:\Data\Upload\Ready"
-DEFAULT_SOURCE_DIR = r"E:\Data\Upload\Ready\#Gudang - Donghua NSFW"
+DEFAULT_SOURCE_DIR = r"E:\Data\Upload\Ready\Donghua NSFW"
 DEFAULT_TARGET_CHAT = -1003214112048  # #Gudang [TD]
 DEFAULT_TOPIC_ID = 8                  # Donghua NSFW
 DEFAULT_BATCH_LIMIT = 500             # 500 media per run
@@ -67,17 +67,19 @@ API_HASH = "b18441a1ed607e10a39a6b584d3034f9"
 
 # Fallback bawaan jika gudang_channels.json tidak tersedia
 DEFAULT_CHANNELS_CONFIG: List[Dict[str, Any]] = [
-    {"key": "3d_mmd",       "title": "#Gudang - 3D & MMD",       "folder": "#Gudang - 3D & MMD",       "channel_id": -1005924655694, "topic_id": 0,     "topic_title": "",             "aliases": ["3d_mmd", "3d & mmd", "mmd"]},
-    {"key": "anime_hentai", "title": "#Gudang - Anime Hentai",   "folder": "#Gudang - Anime Hentai",   "channel_id": -1006073210938, "topic_id": 7,     "topic_title": "Anime Hentai", "aliases": ["anime_hentai", "anime hentai", "hanime"]},
-    {"key": "anime_nsfw",   "title": "#Gudang - Anime NSFW",     "folder": "#Gudang - Anime NSFW",     "channel_id": -1005921641502, "topic_id": 9929,  "topic_title": "Anime NSFW",   "aliases": ["anime_nsfw", "anime nsfw"]},
-    {"key": "cosplay",      "title": "#Gudang - Cosplay",        "folder": "#Gudang - Cosplay",        "channel_id": -1005952864778, "topic_id": 0,     "topic_title": "",             "aliases": ["cosplay"]},
-    {"key": "donghua3d",    "title": "#Gudang - Donghua 3D",     "folder": "#Gudang - Donghua 3D",     "channel_id": -1005796376889, "topic_id": 5,     "topic_title": "Donghua 3D",   "aliases": ["donghua3d", "donghua 3d", "donghua_3d"]},
-    {"key": "donghua_nsfw", "title": "#Gudang - Donghua NSFW",   "folder": "#Gudang - Donghua NSFW",   "channel_id": -1005663347180, "topic_id": 8,     "topic_title": "Donghua NSFW", "aliases": ["donghua_nsfw", "donghua nsfw", "dong"]},
-    {"key": "general",      "title": "#Gudang - General",        "folder": "#Gudang - General",        "channel_id": -1005639709810, "topic_id": 1,     "topic_title": "General",      "aliases": ["general"]},
-    {"key": "nsfw_pict",    "title": "#Gudang - NSFW Pict",      "folder": "#Gudang - NSFW Pict",      "channel_id": -1005802138718, "topic_id": 15415, "topic_title": "NSFW Pict",    "aliases": ["nsfw_pict", "nsfw pict"]},
-    {"key": "nsfw_video",   "title": "#Gudang - NSFW Video",     "folder": "#Gudang - NSFW Video",     "channel_id": -1005795269861, "topic_id": 0,     "topic_title": "",             "aliases": ["nsfw_video", "nsfw video"]},
-    {"key": "twitter",      "title": "#Gudang - Twitter",        "folder": "#Gudang - Twitter",        "channel_id": -1005840712842, "topic_id": 4,     "topic_title": "Twitter",      "aliases": ["twitter"]},
-    {"key": "vam_3d",       "title": "#Gudang - VAM 3D",         "folder": "#Gudang - VAM 3D",         "channel_id": -1005754406384, "topic_id": 9,     "topic_title": "VAM 3D",       "aliases": ["vam_3d", "vam 3d", "vam3d"]},
+    {"key": "3d_mmd",       "title": "#Gudang - 3D & MMD",       "folder": "3D & MMD",       "channel_id": -1005924655694, "topic_id": 0,     "topic_title": "",             "aliases": ["3d_mmd", "3d & mmd", "mmd"]},
+    {"key": "anime_3d",     "title": "#Gudang - Anime 3D",       "folder": "Anime 3D",       "channel_id": None,           "topic_id": 0,     "topic_title": "",             "aliases": ["anime_3d", "anime 3d", "anime3d"]},
+    {"key": "anime_hentai", "title": "#Gudang - Anime Hentai",   "folder": "Anime Hentai",   "channel_id": -1006073210938, "topic_id": 7,     "topic_title": "Anime Hentai", "aliases": ["anime_hentai", "anime hentai", "hanime"]},
+    {"key": "anime_nsfw",   "title": "#Gudang - Anime NSFW",     "folder": "Anime NSFW",     "channel_id": -1005921641502, "topic_id": 9929,  "topic_title": "Anime NSFW",   "aliases": ["anime_nsfw", "anime nsfw"]},
+    {"key": "av",           "title": "#Gudang - AV",             "folder": "AV",             "channel_id": -1002458136067, "topic_id": 0,     "topic_title": "",             "aliases": ["av"]},
+    {"key": "cosplay",      "title": "#Gudang - Cosplay",        "folder": "Cosplay",        "channel_id": -1005952864778, "topic_id": 0,     "topic_title": "",             "aliases": ["cosplay"]},
+    {"key": "donghua3d",    "title": "#Gudang - Donghua 3D",     "folder": "Donghua 3D",     "channel_id": -1005796376889, "topic_id": 5,     "topic_title": "Donghua 3D",   "aliases": ["donghua3d", "donghua 3d", "donghua_3d"]},
+    {"key": "donghua_nsfw", "title": "#Gudang - Donghua NSFW",   "folder": "Donghua NSFW",   "channel_id": -1005663347180, "topic_id": 8,     "topic_title": "Donghua NSFW", "aliases": ["donghua_nsfw", "donghua nsfw", "dong"]},
+    {"key": "general",      "title": "#Gudang - General",        "folder": "General",        "channel_id": -1005639709810, "topic_id": 1,     "topic_title": "General",      "aliases": ["general"]},
+    {"key": "nsfw_pict",    "title": "#Gudang - NSFW Pict",      "folder": "NSFW Pict",      "channel_id": -1005802138718, "topic_id": 15415, "topic_title": "NSFW Pict",    "aliases": ["nsfw_pict", "nsfw pict"]},
+    {"key": "nsfw_video",   "title": "#Gudang - NSFW Video",     "folder": "NSFW Video",     "channel_id": -1005795269861, "topic_id": 0,     "topic_title": "",             "aliases": ["nsfw_video", "nsfw video"]},
+    {"key": "twitter",      "title": "#Gudang - Twitter",        "folder": "Twitter",        "channel_id": -1005840712842, "topic_id": 4,     "topic_title": "Twitter",      "aliases": ["twitter"]},
+    {"key": "vam_3d",       "title": "#Gudang - VAM 3D",         "folder": "VAM 3D",         "channel_id": -1005754406384, "topic_id": 9,     "topic_title": "VAM 3D",       "aliases": ["vam_3d", "vam 3d", "vam3d"]},
 ]
 
 
@@ -102,11 +104,12 @@ def build_presets_from_config(repo_root: Optional[Path] = None) -> Dict[str, Dic
     ready_root, items = load_gudang_config(repo_root)
     presets: Dict[str, Dict[str, Any]] = {}
     for ch in items:
+        raw_cid = ch.get("channel_id")
         presets[ch["key"]] = {
             "aliases": ch.get("aliases", []),
             "source_dir": str(ready_root / ch["folder"]),
             "folder": ch["folder"],
-            "channel_id": int(ch["channel_id"]),
+            "channel_id": int(raw_cid) if raw_cid is not None else None,
             "channel_title": ch["title"],
             "forum_chat_id": DEFAULT_TARGET_CHAT,
             "topic_id": int(ch.get("topic_id", 0)),
@@ -456,14 +459,15 @@ def print_channels_table(repo_root: Optional[Path] = None):
     summary = ensure_ready_channel_folders(repo_root)
     ready_root, _ = load_gudang_config(repo_root)
     print(f"\n{CLR_BOLD}{CLR_CYAN}========================================================================================================{CLR_RESET}")
-    print(f"{CLR_BOLD}{CLR_WHITE} CONFIG CHANNEL UTAMA GUDANG <-> FOLDER '{ready_root}'{CLR_RESET}")
+    print(f"{CLR_BOLD}{CLR_WHITE} CONFIG CHANNEL UTAMA <-> FOLDER '{ready_root}'{CLR_RESET}")
     print(f"{CLR_BOLD}{CLR_CYAN}========================================================================================================{CLR_RESET}")
-    print(f" {'No':<3} | {'Channel / Nama Folder Exact':<24} | {'Channel ID':<15} | {'Media Siap':<10} | {'Key'}")
-    print(f" {'-'*3} | {'-'*24} | {'-'*15} | {'-'*10} | {'-'*15}")
+    print(f" {'No':<3} | {'Folder Ready':<16} | {'Channel Utama Telegram':<24} | {'Channel ID':<15} | {'Media Siap':<10} | {'Key'}")
+    print(f" {'-'*3} | {'-'*16} | {'-'*24} | {'-'*15} | {'-'*10} | {'-'*12}")
     for idx, (ch, _, cnt) in enumerate(summary, start=1):
         cnt_plain = f"{cnt:>5} file"
         cnt_str = f"{CLR_GREEN}{cnt_plain}{CLR_RESET}" if cnt > 0 else cnt_plain
-        print(f" {idx:<3} | {CLR_BOLD}{ch['title']:<24}{CLR_RESET} | {str(ch['channel_id']):<15} | {cnt_str} | {ch['key']}")
+        cid_str = str(ch['channel_id']) if ch.get('channel_id') is not None else "PENDING_CREATE"
+        print(f" {idx:<3} | {CLR_BOLD}{ch['folder']:<16}{CLR_RESET} | {ch['title']:<24} | {cid_str:<15} | {cnt_str} | {ch['key']}")
     print(f"{CLR_BOLD}{CLR_CYAN}========================================================================================================{CLR_RESET}\n")
 
 
@@ -478,10 +482,17 @@ def prompt_select_channel(repo_root: Optional[Path] = None) -> Dict[str, Any]:
             if choice.isdigit():
                 val = int(choice)
                 if 1 <= val <= len(summary):
-                    return summary[val - 1][0]
+                    sel = summary[val - 1][0]
+                    if sel.get("channel_id") is None:
+                        print(f"{CLR_YELLOW}[PENDING]{CLR_RESET} Channel '{sel['title']}' belum memiliki Channel ID (buat di Telegram dulu lalu isi di gudang_channels.json).")
+                        continue
+                    return sel
             q = choice.lower()
-            matches = [ch for ch, _, _ in summary if q == ch["key"] or q in ch["title"].lower()]
+            matches = [ch for ch, _, _ in summary if q == ch["key"] or q == ch["folder"].lower() or q in ch["title"].lower()]
             if len(matches) == 1:
+                if matches[0].get("channel_id") is None:
+                    print(f"{CLR_YELLOW}[PENDING]{CLR_RESET} Channel '{matches[0]['title']}' belum memiliki Channel ID.")
+                    continue
                 return matches[0]
             print(f"{CLR_RED}[INVALID]{CLR_RESET} Pilihan '{choice}' tidak ditemukan atau ambigu.")
         except (KeyboardInterrupt, EOFError):
@@ -1024,12 +1035,15 @@ async def run_ready_batch(args, repo_root: Path) -> int:
     print_channels_table(repo_root)
     non_empty = [(ch, fp, cnt) for ch, fp, cnt in summary if cnt > 0]
     if not non_empty:
-        print(f"{CLR_GREEN}[SELESAI]{CLR_RESET} Seluruh folder '#Gudang - ...' kosong. Tidak ada media baru untuk diunggah.")
+        print(f"{CLR_GREEN}[SELESAI]{CLR_RESET} Seluruh folder di Ready kosong. Tidak ada media baru untuk diunggah.")
         return 0
 
     for ch, fp, cnt in non_empty:
         if g_shutdown_requested:
             break
+        if ch.get("channel_id") is None:
+            print(f"\n{CLR_YELLOW}[SKIP PENDING CHANNEL]{CLR_RESET} Folder '{fp}' ({cnt} media) -> Channel '{ch['title']}' belum punya Channel ID di gudang_channels.json!")
+            continue
         print(f"\n{CLR_BOLD}{CLR_CYAN}>>> MEMPROSES FOLDER EXACT: {fp} ({cnt} media) -> {ch['title']} ({ch['channel_id']}){CLR_RESET}")
         sub_args = argparse.Namespace(**vars(args))
         sub_args.upload_ready = False
@@ -1095,6 +1109,10 @@ async def run_uploader(args):
                 if args.topic is None:
                     args.topic = preset_cfg["topic_id"]
             else:
+                if preset_cfg["channel_id"] is None:
+                    print(f"{CLR_RED}[CHANNEL BELUM SIAP]{CLR_RESET} Channel '{preset_cfg['channel_title']}' belum dibuat di Telegram (Channel ID masih kosong di gudang_channels.json).")
+                    ledger.close()
+                    return 1
                 args.chat = preset_cfg["channel_id"]
                 if args.topic is None:
                     args.topic = 0

@@ -27,7 +27,7 @@ from telethon import functions, types
 from telethon.errors import FloodWaitError, SlowModeWaitError, MessageIdInvalidError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from upload_donghua import build_account_pool, DEFAULT_TARGET_CHAT, CLR_RESET, CLR_BOLD, CLR_RED, CLR_GREEN, CLR_YELLOW, CLR_CYAN
+from upload_donghua import build_account_pool, resolve_tools_ledger_dir, DEFAULT_TARGET_CHAT, CLR_RESET, CLR_BOLD, CLR_RED, CLR_GREEN, CLR_YELLOW, CLR_CYAN
 from migrate_topics_to_channels import FULL_ADMIN_RIGHTS, build_album_safe_batches, extract_forwarded_msg_ids
 
 OWNER_ACCOUNT_ID = 8420671507          # Mantan
@@ -41,19 +41,17 @@ TARGETS = {
     "mmd":        ("#Gudang - 3D & MMD", -1005924655694),
     "hanime":     ("#Gudang - Anime Hentai", -1006073210938),
     "anime_nsfw": ("#Gudang - Anime NSFW", -1005921641502),
+    "twitter":    ("#Gudang - Twitter", -1005840712842),
+    "av":         ("#Gudang - AV", -1002458136067),
 }
 
 # Jobs: (source_id, source_label, routes) ; routes: kind -> target key (missing kind = skip)
 ALL = {"photo": None, "video": None, "other": None, "text": None}
 JOBS = [
-    # 1. HAnime -> #Gudang - Anime Hentai (2.046 pesan)
-    (-1002432105255, "#Gudang ~ HAnime", {k: "hanime" for k in ALL}),
-    # 2. ¹⁸P -> Foto ke NSFW Pict, Video/Other ke NSFW Video (2.110 pesan)
-    (-1002405013618, "#Gudang ~ \u00b9\u2078P", {"photo": "nsfw_pict", "video": "nsfw_vid", "other": "nsfw_vid"}),
-    # 3. VAM Donghua -> #Gudang - 3D & MMD (6.233 pesan)
-    (-1002356118816, "#Gudang ~ VAM Donghua", {k: "mmd" for k in ALL}),
-    # 4. Anime NSFW -> #Gudang - Anime NSFW (36.973 pesan)
-    (-1002369188146, "#Gudang ~ Anime NSFW", {k: "anime_nsfw" for k in ALL}),
+    # 1. #Gudang ~ Genshin Honkai NSFW -> #Gudang - Anime NSFW (1.112 pesan)
+    (-1002471291346, "#Gudang ~ Genshin Honkai NSFW", {k: "anime_nsfw" for k in ALL}),
+    # 2. #Gudang ~ ¹⁸P (-1002405013618) -> #Gudang - Twitter (2.111 pesan)
+    (-1002405013618, "#Gudang ~ \u00b9\u2078P", {k: "twitter" for k in ALL}),
 ]
 
 g_shutdown = False
@@ -267,7 +265,8 @@ async def copy_batches(pool, src_id, src_ents, tgt_id, tgt_ents, batches, ledger
 
 async def main_async(args):
     root = Path(__file__).resolve().parent
-    ledger = Ledger(root / "migration_ledger_channels.sqlite")
+    ledger_dir = resolve_tools_ledger_dir(root.parent.parent)
+    ledger = Ledger(ledger_dir / "migration_ledger_channels.sqlite")
     pool = await build_account_pool(root.parent.parent, DEFAULT_TARGET_CHAT)
     owner = next(a for a in pool.accounts if a.user_id == OWNER_ACCOUNT_ID)
     others = [a for a in pool.accounts if a is not owner]
@@ -277,7 +276,7 @@ async def main_async(args):
     for key in TARGETS:
         tgt[key] = await ensure_target(key, owner, others, ledger)
 
-    reg_path = root / "channel_registry.json"
+    reg_path = ledger_dir / "channel_registry.json"
     reg = json.loads(reg_path.read_text(encoding="utf-8")) if reg_path.exists() else {"channels": {}}
     for key, (cid, title, _) in tgt.items():
         reg.setdefault("channels", {})[title] = {**reg["channels"].get(title, {}), "channel_id": cid, "channel_title": title}
@@ -331,7 +330,7 @@ async def main_async(args):
 
     # Sinkronisasi folder 'Gudang Done' di Telegram
     print(f"\n{CLR_CYAN}[FOLDER]{CLR_RESET} Menyinkronkan channel yang selesai ke folder 'Gudang Done'...")
-    done_ids = [-1005952864778, -1005802138718, -1005795269861, -1005924655694, -1006073210938, -1005921641502]
+    done_ids = [-1005952864778, -1005802138718, -1005795269861, -1005924655694, -1006073210938, -1005921641502, -1002458136067]
     for acc in pool.accounts:
         try:
             res = await acc.client(functions.messages.GetDialogFiltersRequest())
