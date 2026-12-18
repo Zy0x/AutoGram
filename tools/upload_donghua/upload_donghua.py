@@ -121,8 +121,8 @@ GUDANG_PRESETS: Dict[str, Dict[str, Any]] = {
         "topic_title": "VAM 3D",
     },
     "3d_mmd": {
-        "aliases": ["3d_mmd", "3d & mmd", "mmd"],
-        "source_dir": r"E:\Data\Upload\3D & MMD",
+        "aliases": ["3d_mmd", "3d & mmd", "mmd", "anime 3d", "anime_3d", "anime3d"],
+        "source_dir": r"E:\Data\Upload\Ready\Anime 3D",
         "channel_id": -1005924655694,
         "channel_title": "#Gudang - 3D & MMD",
         "forum_chat_id": -1003214112048,
