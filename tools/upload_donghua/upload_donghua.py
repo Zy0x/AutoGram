@@ -56,7 +56,8 @@ except ImportError:
 # =============================================================================
 # DEFAULT CONFIGURATION
 # =============================================================================
-DEFAULT_SOURCE_DIR = r"E:\Data\Upload\Donghua NSFW"
+DEFAULT_READY_ROOT = r"E:\Data\Upload\Ready"
+DEFAULT_SOURCE_DIR = r"E:\Data\Upload\Ready\#Gudang - Donghua NSFW"
 DEFAULT_TARGET_CHAT = -1003214112048  # #Gudang [TD]
 DEFAULT_TOPIC_ID = 8                  # Donghua NSFW
 DEFAULT_BATCH_LIMIT = 500             # 500 media per run
@@ -64,108 +65,57 @@ DEFAULT_ALBUM_SIZE = 10               # Telegram visual album limit
 API_ID = 2040                         # Official Telegram Desktop API ID
 API_HASH = "b18441a1ed607e10a39a6b584d3034f9"
 
-# Pemetaan otomatis folder upload -> Channel Privat #Gudang & Topik Supergroup #Gudang [TD]
-GUDANG_PRESETS: Dict[str, Dict[str, Any]] = {
-    "donghua3d": {
-        "aliases": ["donghua3d", "donghua 3d", "donghua_3d"],
-        "source_dir": r"E:\Data\Upload\Donghua3D",
-        "channel_id": -1005796376889,
-        "channel_title": "#Gudang - Donghua 3D",
-        "forum_chat_id": -1003214112048,
-        "topic_id": 5,
-        "topic_title": "Donghua 3D",
-    },
-    "donghua_nsfw": {
-        "aliases": ["donghua_nsfw", "donghua nsfw", "dong"],
-        "source_dir": r"E:\Data\Upload\Donghua NSFW",
-        "channel_id": -1005663347180,
-        "channel_title": "#Gudang - Donghua NSFW",
-        "forum_chat_id": -1003214112048,
-        "topic_id": 8,
-        "topic_title": "Donghua NSFW",
-    },
-    "anime_nsfw": {
-        "aliases": ["anime_nsfw", "anime nsfw"],
-        "source_dir": r"E:\Data\Upload\Anime NSFW",
-        "channel_id": -1005921641502,
-        "channel_title": "#Gudang - Anime NSFW",
-        "forum_chat_id": -1003214112048,
-        "topic_id": 9929,
-        "topic_title": "Anime NSFW",
-    },
-    "nsfw_pict": {
-        "aliases": ["nsfw_pict", "nsfw pict"],
-        "source_dir": r"E:\Data\Upload\NSFW Pict",
-        "channel_id": -1005802138718,
-        "channel_title": "#Gudang - NSFW Pict",
-        "forum_chat_id": -1003214112048,
-        "topic_id": 15415,
-        "topic_title": "NSFW Pict",
-    },
-    "twitter": {
-        "aliases": ["twitter"],
-        "source_dir": r"E:\Data\Upload\Twitter",
-        "channel_id": -1005840712842,
-        "channel_title": "#Gudang - Twitter",
-        "forum_chat_id": -1003214112048,
-        "topic_id": 4,
-        "topic_title": "Twitter",
-    },
-    "vam_3d": {
-        "aliases": ["vam_3d", "vam 3d", "vam3d"],
-        "source_dir": r"E:\Data\Upload\VAM 3D",
-        "channel_id": -1005754406384,
-        "channel_title": "#Gudang - VAM 3D",
-        "forum_chat_id": -1003214112048,
-        "topic_id": 9,
-        "topic_title": "VAM 3D",
-    },
-    "3d_mmd": {
-        "aliases": ["3d_mmd", "3d & mmd", "mmd", "anime 3d", "anime_3d", "anime3d"],
-        "source_dir": r"E:\Data\Upload\Ready\Anime 3D",
-        "channel_id": -1005924655694,
-        "channel_title": "#Gudang - 3D & MMD",
-        "forum_chat_id": -1003214112048,
-        "topic_id": 0,
-        "topic_title": "",
-    },
-    "anime_hentai": {
-        "aliases": ["anime_hentai", "anime hentai", "hanime"],
-        "source_dir": r"E:\Data\Upload\Anime Hentai",
-        "channel_id": -1006073210938,
-        "channel_title": "#Gudang - Anime Hentai",
-        "forum_chat_id": -1003214112048,
-        "topic_id": 7,
-        "topic_title": "Anime Hentai",
-    },
-    "cosplay": {
-        "aliases": ["cosplay"],
-        "source_dir": r"E:\Data\Upload\Cosplay",
-        "channel_id": -1005952864778,
-        "channel_title": "#Gudang - Cosplay",
-        "forum_chat_id": -1003214112048,
-        "topic_id": 0,
-        "topic_title": "",
-    },
-    "nsfw_video": {
-        "aliases": ["nsfw_video", "nsfw video"],
-        "source_dir": r"E:\Data\Upload\NSFW Video",
-        "channel_id": -1005795269861,
-        "channel_title": "#Gudang - NSFW Video",
-        "forum_chat_id": -1003214112048,
-        "topic_id": 0,
-        "topic_title": "",
-    },
-    "general": {
-        "aliases": ["general"],
-        "source_dir": r"E:\Data\Upload\General",
-        "channel_id": -1005639709810,
-        "channel_title": "#Gudang - General",
-        "forum_chat_id": -1003214112048,
-        "topic_id": 1,
-        "topic_title": "General",
-    },
-}
+# Fallback bawaan jika gudang_channels.json tidak tersedia
+DEFAULT_CHANNELS_CONFIG: List[Dict[str, Any]] = [
+    {"key": "3d_mmd",       "title": "#Gudang - 3D & MMD",       "folder": "#Gudang - 3D & MMD",       "channel_id": -1005924655694, "topic_id": 0,     "topic_title": "",             "aliases": ["3d_mmd", "3d & mmd", "mmd"]},
+    {"key": "anime_hentai", "title": "#Gudang - Anime Hentai",   "folder": "#Gudang - Anime Hentai",   "channel_id": -1006073210938, "topic_id": 7,     "topic_title": "Anime Hentai", "aliases": ["anime_hentai", "anime hentai", "hanime"]},
+    {"key": "anime_nsfw",   "title": "#Gudang - Anime NSFW",     "folder": "#Gudang - Anime NSFW",     "channel_id": -1005921641502, "topic_id": 9929,  "topic_title": "Anime NSFW",   "aliases": ["anime_nsfw", "anime nsfw"]},
+    {"key": "cosplay",      "title": "#Gudang - Cosplay",        "folder": "#Gudang - Cosplay",        "channel_id": -1005952864778, "topic_id": 0,     "topic_title": "",             "aliases": ["cosplay"]},
+    {"key": "donghua3d",    "title": "#Gudang - Donghua 3D",     "folder": "#Gudang - Donghua 3D",     "channel_id": -1005796376889, "topic_id": 5,     "topic_title": "Donghua 3D",   "aliases": ["donghua3d", "donghua 3d", "donghua_3d"]},
+    {"key": "donghua_nsfw", "title": "#Gudang - Donghua NSFW",   "folder": "#Gudang - Donghua NSFW",   "channel_id": -1005663347180, "topic_id": 8,     "topic_title": "Donghua NSFW", "aliases": ["donghua_nsfw", "donghua nsfw", "dong"]},
+    {"key": "general",      "title": "#Gudang - General",        "folder": "#Gudang - General",        "channel_id": -1005639709810, "topic_id": 1,     "topic_title": "General",      "aliases": ["general"]},
+    {"key": "nsfw_pict",    "title": "#Gudang - NSFW Pict",      "folder": "#Gudang - NSFW Pict",      "channel_id": -1005802138718, "topic_id": 15415, "topic_title": "NSFW Pict",    "aliases": ["nsfw_pict", "nsfw pict"]},
+    {"key": "nsfw_video",   "title": "#Gudang - NSFW Video",     "folder": "#Gudang - NSFW Video",     "channel_id": -1005795269861, "topic_id": 0,     "topic_title": "",             "aliases": ["nsfw_video", "nsfw video"]},
+    {"key": "twitter",      "title": "#Gudang - Twitter",        "folder": "#Gudang - Twitter",        "channel_id": -1005840712842, "topic_id": 4,     "topic_title": "Twitter",      "aliases": ["twitter"]},
+    {"key": "vam_3d",       "title": "#Gudang - VAM 3D",         "folder": "#Gudang - VAM 3D",         "channel_id": -1005754406384, "topic_id": 9,     "topic_title": "VAM 3D",       "aliases": ["vam_3d", "vam 3d", "vam3d"]},
+]
+
+
+def load_gudang_config(repo_root: Optional[Path] = None) -> Tuple[Path, List[Dict[str, Any]]]:
+    cfg_path = Path(__file__).resolve().parent / "gudang_channels.json"
+    if not cfg_path.exists() and repo_root:
+        alt = repo_root / "tools" / "upload_donghua" / "gudang_channels.json"
+        if alt.exists():
+            cfg_path = alt
+    if cfg_path.exists():
+        try:
+            raw = json.loads(cfg_path.read_text(encoding="utf-8"))
+            ready_root = Path(raw.get("ready_root") or DEFAULT_READY_ROOT)
+            items = raw.get("channels") or DEFAULT_CHANNELS_CONFIG
+            return ready_root, items
+        except Exception as e:
+            print(f"{CLR_YELLOW}[WARN] Gagal membaca {cfg_path.name}: {e}. Menggunakan config bawaan.{CLR_RESET}")
+    return Path(DEFAULT_READY_ROOT), list(DEFAULT_CHANNELS_CONFIG)
+
+
+def build_presets_from_config(repo_root: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
+    ready_root, items = load_gudang_config(repo_root)
+    presets: Dict[str, Dict[str, Any]] = {}
+    for ch in items:
+        presets[ch["key"]] = {
+            "aliases": ch.get("aliases", []),
+            "source_dir": str(ready_root / ch["folder"]),
+            "folder": ch["folder"],
+            "channel_id": int(ch["channel_id"]),
+            "channel_title": ch["title"],
+            "forum_chat_id": DEFAULT_TARGET_CHAT,
+            "topic_id": int(ch.get("topic_id", 0)),
+            "topic_title": ch.get("topic_title", ""),
+        }
+    return presets
+
+
+GUDANG_PRESETS: Dict[str, Dict[str, Any]] = build_presets_from_config()
 
 SUPPORTED_EXTENSIONS = (
     ".jpg", ".jpeg", ".png", ".webp", ".gif",
@@ -468,10 +418,16 @@ def load_channel_registry(repo_root: Path) -> Dict[str, Any]:
 
 
 def match_preset_by_name_or_source(preset_arg: str, source_arg: str) -> Optional[Tuple[str, Dict[str, Any]]]:
+    # Prioritas #1: nama folder persis sama dengan nama channel (#Gudang - ...) -> kunci pasti anti salah
+    if source_arg:
+        folder_norm = Path(source_arg).name.strip().lower()
+        for pk, cfg in GUDANG_PRESETS.items():
+            if folder_norm == cfg["channel_title"].lower() or folder_norm == cfg.get("folder", "").lower():
+                return pk, cfg
     if preset_arg:
         key_norm = preset_arg.strip().lower()
         for pk, cfg in GUDANG_PRESETS.items():
-            if key_norm == pk or key_norm in cfg["aliases"]:
+            if key_norm == pk or key_norm == cfg["channel_title"].lower() or key_norm in cfg["aliases"]:
                 return pk, cfg
     if source_arg:
         folder_norm = Path(source_arg).name.strip().lower()
@@ -479,6 +435,58 @@ def match_preset_by_name_or_source(preset_arg: str, source_arg: str) -> Optional
             if folder_norm == pk or folder_norm in cfg["aliases"] or folder_norm == Path(cfg["source_dir"]).name.lower():
                 return pk, cfg
     return None
+
+
+def ensure_ready_channel_folders(repo_root: Optional[Path] = None) -> List[Tuple[Dict[str, Any], Path, int]]:
+    ready_root, items = load_gudang_config(repo_root)
+    ready_root.mkdir(parents=True, exist_ok=True)
+    summary: List[Tuple[Dict[str, Any], Path, int]] = []
+    for ch in items:
+        folder_path = ready_root / ch["folder"]
+        folder_path.mkdir(parents=True, exist_ok=True)
+        cnt = len([
+            f for f in os.listdir(folder_path)
+            if (folder_path / f).is_file() and f.lower().endswith(SUPPORTED_EXTENSIONS)
+        ])
+        summary.append((ch, folder_path, cnt))
+    return summary
+
+
+def print_channels_table(repo_root: Optional[Path] = None):
+    summary = ensure_ready_channel_folders(repo_root)
+    ready_root, _ = load_gudang_config(repo_root)
+    print(f"\n{CLR_BOLD}{CLR_CYAN}========================================================================================================{CLR_RESET}")
+    print(f"{CLR_BOLD}{CLR_WHITE} CONFIG CHANNEL UTAMA GUDANG <-> FOLDER '{ready_root}'{CLR_RESET}")
+    print(f"{CLR_BOLD}{CLR_CYAN}========================================================================================================{CLR_RESET}")
+    print(f" {'No':<3} | {'Channel / Nama Folder Exact':<24} | {'Channel ID':<15} | {'Media Siap':<10} | {'Key'}")
+    print(f" {'-'*3} | {'-'*24} | {'-'*15} | {'-'*10} | {'-'*15}")
+    for idx, (ch, _, cnt) in enumerate(summary, start=1):
+        cnt_plain = f"{cnt:>5} file"
+        cnt_str = f"{CLR_GREEN}{cnt_plain}{CLR_RESET}" if cnt > 0 else cnt_plain
+        print(f" {idx:<3} | {CLR_BOLD}{ch['title']:<24}{CLR_RESET} | {str(ch['channel_id']):<15} | {cnt_str} | {ch['key']}")
+    print(f"{CLR_BOLD}{CLR_CYAN}========================================================================================================{CLR_RESET}\n")
+
+
+def prompt_select_channel(repo_root: Optional[Path] = None) -> Dict[str, Any]:
+    summary = ensure_ready_channel_folders(repo_root)
+    print_channels_table(repo_root)
+    while True:
+        try:
+            choice = input(f"{CLR_WHITE}Pilih Channel target (Nomor 1-{len(summary)} / Key / Nama): {CLR_RESET}").strip()
+            if not choice:
+                continue
+            if choice.isdigit():
+                val = int(choice)
+                if 1 <= val <= len(summary):
+                    return summary[val - 1][0]
+            q = choice.lower()
+            matches = [ch for ch, _, _ in summary if q == ch["key"] or q in ch["title"].lower()]
+            if len(matches) == 1:
+                return matches[0]
+            print(f"{CLR_RED}[INVALID]{CLR_RESET} Pilihan '{choice}' tidak ditemukan atau ambigu.")
+        except (KeyboardInterrupt, EOFError):
+            print(f"\n{CLR_YELLOW}[CANCELLED] Pemilihan channel dibatalkan.{CLR_RESET}")
+            sys.exit(0)
 
 
 class CrossDbIndex:
@@ -1011,6 +1019,31 @@ def prompt_select_topic(topics: List[Dict[str, Any]], default_topic_id: int, cha
 # =============================================================================
 # MAIN SMART UPLOADER ENGINE
 # =============================================================================
+async def run_ready_batch(args, repo_root: Path) -> int:
+    summary = ensure_ready_channel_folders(repo_root)
+    print_channels_table(repo_root)
+    non_empty = [(ch, fp, cnt) for ch, fp, cnt in summary if cnt > 0]
+    if not non_empty:
+        print(f"{CLR_GREEN}[SELESAI]{CLR_RESET} Seluruh folder '#Gudang - ...' kosong. Tidak ada media baru untuk diunggah.")
+        return 0
+
+    for ch, fp, cnt in non_empty:
+        if g_shutdown_requested:
+            break
+        print(f"\n{CLR_BOLD}{CLR_CYAN}>>> MEMPROSES FOLDER EXACT: {fp} ({cnt} media) -> {ch['title']} ({ch['channel_id']}){CLR_RESET}")
+        sub_args = argparse.Namespace(**vars(args))
+        sub_args.upload_ready = False
+        sub_args.source = str(fp)
+        sub_args.preset = ch["key"]
+        sub_args.chat = int(ch["channel_id"])
+        sub_args.topic = 0
+        sub_args.target_kind = "channel"
+        rc = await run_uploader(sub_args)
+        if rc != 0:
+            return rc
+    return 0
+
+
 async def run_uploader(args):
     repo_root = Path(__file__).resolve().parent
     curr = repo_root
@@ -1019,6 +1052,27 @@ async def run_uploader(args):
             repo_root = curr
             break
         curr = curr.parent
+
+    if args.init_ready_folders:
+        ensure_ready_channel_folders(repo_root)
+        print_channels_table(repo_root)
+        return 0
+
+    if args.list_channels:
+        print_channels_table(repo_root)
+        return 0
+
+    if args.upload_ready:
+        return await run_ready_batch(args, repo_root)
+
+    if args.select_channel:
+        sel_ch = prompt_select_channel(repo_root)
+        args.preset = sel_ch["key"]
+        if not args.source:
+            ready_root, _ = load_gudang_config(repo_root)
+            args.source = str(ready_root / sel_ch["folder"])
+        args.chat = int(sel_ch["channel_id"])
+        args.topic = 0
 
     ledger_dir = resolve_tools_ledger_dir(repo_root)
     ledger_path = ledger_dir / "upload_ledger_donghua.sqlite"
@@ -1045,6 +1099,14 @@ async def run_uploader(args):
                 if args.topic is None:
                     args.topic = 0
         print(f"{CLR_CYAN}[PRESET GUDANG]{CLR_RESET} '{preset_key}' -> Source: {CLR_WHITE}{args.source}{CLR_RESET} | Target: {CLR_GREEN}{preset_cfg['channel_title'] if args.chat == preset_cfg['channel_id'] else '#Gudang [TD] Topik ' + str(args.topic)}{CLR_RESET} ({args.chat})")
+
+    if args.source and not matched_preset and args.chat is None and not args.channel_name and not args.topic_name and not args.select_topic and not args.list_topics:
+        print(f"{CLR_RED}[ERROR ANTI-SALAH UPLOAD]{CLR_RESET} Nama folder '{Path(args.source).name}' tidak cocok persis dengan Channel Utama manapun di config!")
+        print("  -> Pindahkan berkas ke folder yang namanya persis sama (misal: E:\\Data\\Upload\\Ready\\#Gudang - 3D & MMD),")
+        print("     atau tentukan target secara eksplisit dengan --preset / --channel-name / --select-channel.")
+        print_channels_table(repo_root)
+        ledger.close()
+        return 1
 
     if not args.source:
         args.source = DEFAULT_SOURCE_DIR
@@ -1576,8 +1638,12 @@ async def run_uploader(args):
 
 def main():
     parser = argparse.ArgumentParser(description="AutoGram Multi-Account Smart Media Uploader to Telegram Channel/Topic")
-    parser.add_argument("--source", default="", help=f"Folder source media (otomatis terdeteksi jika memakai --preset atau nama folder cocok; default: {DEFAULT_SOURCE_DIR})")
-    parser.add_argument("--preset", default="", help="Preset kategori Gudang (donghua3d, donghua_nsfw, anime_nsfw, nsfw_pict, twitter, vam_3d, 3d_mmd, anime_hentai, cosplay, nsfw_video, general)")
+    parser.add_argument("--source", default="", help=f"Folder source media (otomatis terdeteksi jika nama folder sama dengan Channel '#Gudang - ...'; default: {DEFAULT_SOURCE_DIR})")
+    parser.add_argument("--preset", default="", help="Preset kategori Gudang (lihat --list-channels)")
+    parser.add_argument("--list-channels", action="store_true", help="Tampilkan tabel pemetaan resmi Channel Utama <-> Folder Ready lalu keluar")
+    parser.add_argument("--init-ready-folders", action="store_true", help="Buat seluruh folder '#Gudang - ...' di E:\\Data\\Upload\\Ready sesuai config lalu keluar")
+    parser.add_argument("--select-channel", action="store_true", help="Pilih Channel Utama target secara interaktif dari daftar config")
+    parser.add_argument("--upload-ready", action="store_true", help="Pindai seluruh folder '#Gudang - ...' di Ready dan upload masing-masing ke Channel yang sama persis")
     parser.add_argument("--target-kind", default="channel", choices=["channel", "topic"], help="Arahkan preset/folder ke Channel Privat '#Gudang - ...' (default: channel) atau Topik Supergroup '#Gudang [TD]' (topic)")
     parser.add_argument("--channel-name", default="", help="Cari channel tujuan di registry berdasarkan nama (misal: --channel-name 'Donghua 3D')")
     parser.add_argument("--chat", type=int, default=None, help=f"Target Telegram Channel/Supergroup ID (default otomatis sesuai preset atau {DEFAULT_TARGET_CHAT})")

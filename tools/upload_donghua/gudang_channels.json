@@ -1,0 +1,105 @@
+{
+  "ready_root": "E:\\Data\\Upload\\Ready",
+  "supergroup_id": -1003214112048,
+  "channels": [
+    {
+      "key": "3d_mmd",
+      "title": "#Gudang - 3D & MMD",
+      "folder": "#Gudang - 3D & MMD",
+      "channel_id": -1005924655694,
+      "topic_id": 0,
+      "topic_title": "",
+      "aliases": ["3d_mmd", "3d & mmd", "mmd"]
+    },
+    {
+      "key": "anime_hentai",
+      "title": "#Gudang - Anime Hentai",
+      "folder": "#Gudang - Anime Hentai",
+      "channel_id": -1006073210938,
+      "topic_id": 7,
+      "topic_title": "Anime Hentai",
+      "aliases": ["anime_hentai", "anime hentai", "hanime"]
+    },
+    {
+      "key": "anime_nsfw",
+      "title": "#Gudang - Anime NSFW",
+      "folder": "#Gudang - Anime NSFW",
+      "channel_id": -1005921641502,
+      "topic_id": 9929,
+      "topic_title": "Anime NSFW",
+      "aliases": ["anime_nsfw", "anime nsfw"]
+    },
+    {
+      "key": "cosplay",
+      "title": "#Gudang - Cosplay",
+      "folder": "#Gudang - Cosplay",
+      "channel_id": -1005952864778,
+      "topic_id": 0,
+      "topic_title": "",
+      "aliases": ["cosplay"]
+    },
+    {
+      "key": "donghua3d",
+      "title": "#Gudang - Donghua 3D",
+      "folder": "#Gudang - Donghua 3D",
+      "channel_id": -1005796376889,
+      "topic_id": 5,
+      "topic_title": "Donghua 3D",
+      "aliases": ["donghua3d", "donghua 3d", "donghua_3d"]
+    },
+    {
+      "key": "donghua_nsfw",
+      "title": "#Gudang - Donghua NSFW",
+      "folder": "#Gudang - Donghua NSFW",
+      "channel_id": -1005663347180,
+      "topic_id": 8,
+      "topic_title": "Donghua NSFW",
+      "aliases": ["donghua_nsfw", "donghua nsfw", "dong"]
+    },
+    {
+      "key": "general",
+      "title": "#Gudang - General",
+      "folder": "#Gudang - General",
+      "channel_id": -1005639709810,
+      "topic_id": 1,
+      "topic_title": "General",
+      "aliases": ["general"]
+    },
+    {
+      "key": "nsfw_pict",
+      "title": "#Gudang - NSFW Pict",
+      "folder": "#Gudang - NSFW Pict",
+      "channel_id": -1005802138718,
+      "topic_id": 15415,
+      "topic_title": "NSFW Pict",
+      "aliases": ["nsfw_pict", "nsfw pict"]
+    },
+    {
+      "key": "nsfw_video",
+      "title": "#Gudang - NSFW Video",
+      "folder": "#Gudang - NSFW Video",
+      "channel_id": -1005795269861,
+      "topic_id": 0,
+      "topic_title": "",
+      "aliases": ["nsfw_video", "nsfw video"]
+    },
+    {
+      "key": "twitter",
+      "title": "#Gudang - Twitter",
+      "folder": "#Gudang - Twitter",
+      "channel_id": -1005840712842,
+      "topic_id": 4,
+      "topic_title": "Twitter",
+      "aliases": ["twitter"]
+    },
+    {
+      "key": "vam_3d",
+      "title": "#Gudang - VAM 3D",
+      "folder": "#Gudang - VAM 3D",
+      "channel_id": -1005754406384,
+      "topic_id": 9,
+      "topic_title": "VAM 3D",
+      "aliases": ["vam_3d", "vam 3d", "vam3d"]
+    }
+  ]
+}
