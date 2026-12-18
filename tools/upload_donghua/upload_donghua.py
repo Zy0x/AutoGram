@@ -68,7 +68,7 @@ API_HASH = "b18441a1ed607e10a39a6b584d3034f9"
 # Fallback bawaan jika gudang_channels.json tidak tersedia
 DEFAULT_CHANNELS_CONFIG: List[Dict[str, Any]] = [
     {"key": "3d_mmd",       "title": "#Gudang - 3D & MMD",       "folder": "3D & MMD",       "channel_id": -1005924655694, "topic_id": 0,     "topic_title": "",             "aliases": ["3d_mmd", "3d & mmd", "mmd"]},
-    {"key": "anime_3d",     "title": "#Gudang - Anime 3D",       "folder": "Anime 3D",       "channel_id": None,           "topic_id": 0,     "topic_title": "",             "aliases": ["anime_3d", "anime 3d", "anime3d"]},
+    {"key": "anime_3d",     "title": "#Gudang - Anime 3D",       "folder": "Anime 3D",       "channel_id": -1006091206352, "topic_id": 0,     "topic_title": "",             "aliases": ["anime_3d", "anime 3d", "anime3d"]},
     {"key": "anime_hentai", "title": "#Gudang - Anime Hentai",   "folder": "Anime Hentai",   "channel_id": -1006073210938, "topic_id": 7,     "topic_title": "Anime Hentai", "aliases": ["anime_hentai", "anime hentai", "hanime"]},
     {"key": "anime_nsfw",   "title": "#Gudang - Anime NSFW",     "folder": "Anime NSFW",     "channel_id": -1005921641502, "topic_id": 9929,  "topic_title": "Anime NSFW",   "aliases": ["anime_nsfw", "anime nsfw"]},
     {"key": "av",           "title": "#Gudang - AV",             "folder": "AV",             "channel_id": -1002458136067, "topic_id": 0,     "topic_title": "",             "aliases": ["av"]},
