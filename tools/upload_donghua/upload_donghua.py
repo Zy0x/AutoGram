@@ -1335,13 +1335,15 @@ async def run_uploader(args):
             attempts += 1
             try:
                 def upload_progress(current, total):
-                    pct = (current / total) * 100 if total > 0 else 0
-                    bar_len = 26
-                    filled = int(bar_len * current / total) if total > 0 else 0
-                    bar = "█" * filled + "░" * (bar_len - filled)
-                    stat_str = f"{current:.1f}/{int(total)} file" if total <= 50 else f"{format_size(int(current))}/{format_size(int(total))}"
-                    sys.stdout.write(f"\r  {CLR_BLUE}[{current_acc.label}]{CLR_RESET} [{bar}] {pct:5.1f}% | {stat_str}")
-                    sys.stdout.flush()
+                    # Di terminal interaktif tampilkan bar \r; saat non-TTY (background/log) hindari spam token
+                    if sys.stdout.isatty():
+                        pct = (current / total) * 100 if total > 0 else 0
+                        bar_len = 26
+                        filled = int(bar_len * current / total) if total > 0 else 0
+                        bar = "█" * filled + "░" * (bar_len - filled)
+                        stat_str = f"{current:.1f}/{int(total)} file" if total <= 50 else f"{format_size(int(current))}/{format_size(int(total))}"
+                        sys.stdout.write(f"\r  {CLR_BLUE}[{current_acc.label}]{CLR_RESET} [{bar}] {pct:5.1f}% | {stat_str}")
+                        sys.stdout.flush()
 
                 await current_acc.ensure_connected()
                 send_reply_to = args.topic if (is_forum and args.topic and args.topic > 0) else None
@@ -1383,6 +1385,7 @@ async def run_uploader(args):
                     min_wait = min(acc.cooldown_remaining() for acc in pool.accounts)
                     next_acc = min(pool.accounts, key=lambda a: a.cooldown_remaining())
                     print(f"  {CLR_YELLOW}[INFO] Kedua akun sedang cooldown. Menunggu cooldown terpendek {min_wait}s (akun '{next_acc.label}')...{CLR_RESET}")
+                    last_log_t = 0.0
                     while not g_shutdown_requested:
                         ready_acc, rem_wait = pool.get_account_for_album()
                         if ready_acc:
@@ -1390,10 +1393,15 @@ async def run_uploader(args):
                             attempts -= 1
                             print(f"\n  {CLR_GREEN}[COOLDOWN SELESAI]{CLR_RESET} Melanjutkan via {CLR_BOLD}{current_acc.display_name()}{CLR_RESET}!")
                             break
-                        sys.stdout.write(f"\r  Cooldown terpendek ({next_acc.label}): {rem_wait:02d}s tersisa...")
-                        sys.stdout.flush()
+                        if sys.stdout.isatty():
+                            sys.stdout.write(f"\r  Cooldown terpendek ({next_acc.label}): {rem_wait:02d}s tersisa...")
+                            sys.stdout.flush()
+                        elif time.time() - last_log_t >= 60:
+                            last_log_t = time.time()
+                            print(f"  [COOLDOWN] Menunggu {next_acc.label}: {rem_wait}s tersisa...")
                         await asyncio.sleep(min(5, max(1, rem_wait)))
-                    print()
+                    if sys.stdout.isatty():
+                        print()
 
             except SlowModeWaitError as e:
                 print(f"\n  {CLR_YELLOW}[SLOW MODE] Menunggu {e.seconds} detik...{CLR_RESET}")
