@@ -75,7 +75,7 @@ DEFAULT_CHANNELS_CONFIG: List[Dict[str, Any]] = [
     {"key": "cosplay",      "title": "#Gudang - Cosplay",        "folder": "Cosplay",        "channel_id": -1005952864778, "topic_id": 0,     "topic_title": "",             "aliases": ["cosplay"]},
     {"key": "donghua3d",    "title": "#Gudang - Donghua 3D",     "folder": "Donghua 3D",     "channel_id": -1005796376889, "topic_id": 5,     "topic_title": "Donghua 3D",   "aliases": ["donghua3d", "donghua 3d", "donghua_3d"]},
     {"key": "donghua_nsfw", "title": "#Gudang - Donghua NSFW",   "folder": "Donghua NSFW",   "channel_id": -1005663347180, "topic_id": 8,     "topic_title": "Donghua NSFW", "aliases": ["donghua_nsfw", "donghua nsfw", "dong"]},
-    {"key": "general",      "title": "#Gudang - General",        "folder": "General",        "channel_id": -1005639709810, "topic_id": 1,     "topic_title": "General",      "aliases": ["general"]},
+    {"key": "random",       "title": "#Gudang - Random",         "folder": "Random",         "channel_id": -1005639709810, "topic_id": 1,     "topic_title": "General",      "aliases": ["random", "general"]},
     {"key": "nsfw_pict",    "title": "#Gudang - NSFW Pict",      "folder": "NSFW Pict",      "channel_id": -1005802138718, "topic_id": 15415, "topic_title": "NSFW Pict",    "aliases": ["nsfw_pict", "nsfw pict"]},
     {"key": "nsfw_video",   "title": "#Gudang - NSFW Video",     "folder": "NSFW Video",     "channel_id": -1005795269861, "topic_id": 0,     "topic_title": "",             "aliases": ["nsfw_video", "nsfw video"]},
     {"key": "twitter",      "title": "#Gudang - Twitter",        "folder": "Twitter",        "channel_id": -1005840712842, "topic_id": 4,     "topic_title": "Twitter",      "aliases": ["twitter"]},

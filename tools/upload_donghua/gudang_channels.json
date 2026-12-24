@@ -75,13 +75,13 @@
       "aliases": ["donghua_nsfw", "donghua nsfw", "dong"]
     },
     {
-      "key": "general",
-      "title": "#Gudang - General",
-      "folder": "General",
+      "key": "random",
+      "title": "#Gudang - Random",
+      "folder": "Random",
       "channel_id": -1005639709810,
       "topic_id": 1,
       "topic_title": "General",
-      "aliases": ["general"]
+      "aliases": ["random", "general"]
     },
     {
       "key": "nsfw_pict",
