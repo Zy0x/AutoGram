@@ -5,27 +5,42 @@ param(
 $ErrorActionPreference = "Stop"
 
 $androidRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+$sharedManifestPath = "E:\Data\GitHub\Shared\AndroidToolchain\toolchain.json"
+$sharedTc = $null
+$sharedBp = $null
+if (Test-Path -LiteralPath $sharedManifestPath) {
+    $sharedManifest = Get-Content -LiteralPath $sharedManifestPath -Raw | ConvertFrom-Json
+    $sharedTc = $sharedManifest.toolchain
+    $sharedBp = $sharedManifest.buildProfile
+}
 $toolchainRoot = if ($env:AUTOGRAM_TOOLCHAIN_ROOT) {
     $env:AUTOGRAM_TOOLCHAIN_ROOT
+} elseif ($sharedTc -and $sharedTc.jdkDir) {
+    Split-Path -Parent $sharedTc.jdkDir
 } elseif (Test-Path -LiteralPath "F:\Dev\toolchains") {
     "F:\Dev\toolchains"
-} elseif (Test-Path -LiteralPath "F:\AutoGram\.toolchains") {
-    "F:\AutoGram\.toolchains"
 } else {
     Join-Path $androidRoot ".toolchains"
 }
 $cacheRoot = if ($env:AUTOGRAM_BUILD_CACHE) {
     $env:AUTOGRAM_BUILD_CACHE
+} elseif ($sharedTc -and $sharedTc.gradleCacheDir) {
+    Split-Path -Parent $sharedTc.gradleCacheDir
 } elseif (Test-Path -LiteralPath "F:\Dev\build-cache") {
     "F:\Dev\build-cache"
-} elseif (Test-Path -LiteralPath "F:\AutoGram\.build-cache") {
-    "F:\AutoGram\.build-cache"
 } else {
     Join-Path $androidRoot ".build-cache"
 }
+$launcherXmxMb = if ($sharedBp -and $sharedBp.launcherXmxMb) { [int]$sharedBp.launcherXmxMb } else { 1024 }
 $downloads = Join-Path $toolchainRoot "downloads"
-$jdkRoot = Join-Path $toolchainRoot "jdk-17"
-$sdkRoot = Join-Path $toolchainRoot "android-sdk"
+$jdkRoot = if ($sharedTc -and $sharedTc.jdkDir -and (Test-Path -LiteralPath (Join-Path $sharedTc.jdkDir "bin\java.exe"))) {
+    $sharedTc.jdkDir
+} elseif (Test-Path -LiteralPath (Join-Path $toolchainRoot "jdk-25\bin\java.exe")) {
+    Join-Path $toolchainRoot "jdk-25"
+} else {
+    Join-Path $toolchainRoot "jdk-17"
+}
+$sdkRoot = if ($sharedTc -and $sharedTc.androidSdkDir) { $sharedTc.androidSdkDir } else { Join-Path $toolchainRoot "android-sdk" }
 $gradleRoot = Join-Path $toolchainRoot "gradle-8.7"
 $rustupRoot = Join-Path $toolchainRoot "rustup"
 $cargoRoot = Join-Path $toolchainRoot "cargo"
@@ -115,7 +130,7 @@ $env:GRADLE_USER_HOME = $gradleHome
 $env:RUSTUP_HOME = $rustupRoot
 $env:CARGO_HOME = $cargoRoot
 $env:CARGO_TARGET_DIR = Join-Path $cacheRoot "cargo-target"
-$env:GRADLE_OPTS = "-Djava.io.tmpdir=`"$tempDir`" -Dorg.gradle.user.home=`"$gradleHome`""
+$env:GRADLE_OPTS = "-Djava.io.tmpdir=`"$tempDir`" -Dorg.gradle.user.home=`"$gradleHome`" -Xmx${launcherXmxMb}m -XX:+UseG1GC"
 $env:PATH = "$(Join-Path $jdkRoot 'bin');$(Join-Path $sdkRoot 'platform-tools');$(Join-Path $sdkRoot 'cmdline-tools\latest\bin');$(Join-Path $cargoRoot 'bin');$(Join-Path $cargoTools 'bin');$env:PATH"
 
 function Repair-RustupProxyCopies {
